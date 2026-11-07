@@ -1,0 +1,184 @@
+package com.kermaperseet;
+
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Range;
+import net.runelite.client.config.Units;
+
+@ConfigGroup(KermaperseetConfig.GROUP)
+public interface KermaperseetConfig extends Config
+{
+	String GROUP = "kermaperseet";
+
+	@ConfigItem(
+		keyName = "showTimesInUtc",
+		name = "Show times in UTC",
+		description = "Show times in UTC instead of local time",
+		position = 0
+	)
+	default boolean showTimesInUtc()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "loginMessage",
+		name = "Login message",
+		description = "Show this week's SOTW and BOTW in chat when you log in",
+		position = 1
+	)
+	default boolean loginMessage()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "updateWomOnLogout",
+		name = "Update Wise Old Man on logout",
+		description = "Update your Wise Old Man profile when you log out after making progress",
+		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
+		position = 2
+	)
+	default boolean updateWomOnLogout()
+	{
+		return false;
+	}
+
+	@ConfigSection(
+		name = "Bingo",
+		description = "Bingo team icons and overlay",
+		position = 3
+	)
+	String bingoSection = "bingo";
+
+	@ConfigItem(
+		keyName = "teamIconsInChat",
+		name = "Team icons in chat",
+		description = "Show a team coloured dot before bingo players' names in chat",
+		position = 0,
+		section = bingoSection
+	)
+	default boolean teamIconsInChat()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "teamIconsAboveHeads",
+		name = "Team icons above heads",
+		description = "Show a team coloured dot next to player names. Requires Player Indicators",
+		position = 1,
+		section = bingoSection
+	)
+	default boolean teamIconsAboveHeads()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "bingoTeamOverlay",
+		name = "Bingo team overlay",
+		description = "Show your team and the UTC time on screen for screenshot proof",
+		position = 2,
+		section = bingoSection
+	)
+	default boolean bingoTeamOverlay()
+	{
+		return true;
+	}
+
+	@ConfigSection(
+		name = "Event notifications",
+		description = "Notifications before and when clan events start",
+		position = 4
+	)
+	String notificationSection = "notifications";
+
+	@ConfigItem(
+		keyName = "notifyClanEvents",
+		name = "Clan events",
+		description = "Notify for clan events such as raids and masses",
+		position = 0,
+		section = notificationSection
+	)
+	default boolean notifyClanEvents()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "notifySotw",
+		name = "Skill of the Week",
+		description = "Notify when Skill of the Week is about to start",
+		position = 1,
+		section = notificationSection
+	)
+	default boolean notifySotw()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "notifyBotw",
+		name = "Boss of the Week",
+		description = "Notify when Boss of the Week is about to start",
+		position = 2,
+		section = notificationSection
+	)
+	default boolean notifyBotw()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "notifyBingo",
+		name = "Bingo",
+		description = "Notify when a clan bingo is about to start",
+		position = 3,
+		section = notificationSection
+	)
+	default boolean notifyBingo()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "notifyBefore",
+		name = "Before start",
+		description = "Notify a while before the event starts",
+		position = 4,
+		section = notificationSection
+	)
+	default boolean notifyBefore()
+	{
+		return true;
+	}
+
+	@Range(min = 1, max = 180)
+	@Units(Units.MINUTES)
+	@ConfigItem(
+		keyName = "notifyMinutesBefore",
+		name = "Minutes before",
+		description = "How long before the start to notify",
+		position = 5,
+		section = notificationSection
+	)
+	default int notifyMinutesBefore()
+	{
+		return 30;
+	}
+
+	@ConfigItem(
+		keyName = "notifyAtStart",
+		name = "When it starts",
+		description = "Notify when the event starts",
+		position = 6,
+		section = notificationSection
+	)
+	default boolean notifyAtStart()
+	{
+		return true;
+	}
+}

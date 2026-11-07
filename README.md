@@ -1,0 +1,41 @@
+# Kermaperseet Clan
+
+RuneLite sidebar panel for the Kermaperseet clan.
+
+## Features
+
+- Skill and Boss of the Week with live standings and your own place
+- Weekly EHP and EHB leaderboards for the clan, with your own place
+- Upcoming and current clan events, with the next one and a countdown on its own tab
+- Notifications before and when events start, with a toggle per event type
+- Links to the clan Discord and Wise Old Man
+- `!sotw` and `!botw` chat commands (only you see the reply)
+- Optional login message with this week's challenges
+- Bingo boards, team standings and tile details
+- Bingo team dots in chat and above heads, plus a team/UTC time overlay for screenshot proof
+
+## Settings
+
+| Setting | Default |
+| --- | --- |
+| Show times in UTC | Off |
+| Login message | Off |
+| Update Wise Old Man on logout | Off |
+| Team icons in chat | On |
+| Team icons above heads | On |
+| Bingo team overlay | On |
+| Notify for clan events / Bingo | On |
+| Notify for SOTW / BOTW | Off |
+| Notify before start (minutes) / when it starts | On (30) / On |
+
+## Network
+
+- Clan data is loaded from the clan's Google Apps Script (`script.google.com`). No player data is sent.
+- Boss icons are loaded from `raw.githubusercontent.com`.
+- With **Update Wise Old Man on logout** enabled, your username is sent to `api.wiseoldman.net`.
+
+The last loaded clan data is cached in RuneLite's plugin data folder so the panel works when the endpoint is down.
+
+## License
+
+BSD 2-Clause, see `LICENSE`.
