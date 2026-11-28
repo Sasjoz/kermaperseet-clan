@@ -2,6 +2,8 @@
 
 RuneLite sidebar panel for the Kermaperseet clan.
 
+The plugin only works for members of the Kermaperseet clan. Until you log in on an account in the clan, the panel shows a short message, no clan data is loaded, and nothing is synced.
+
 ## Features
 
 - Skill and Boss of the Week with live standings and your own place
@@ -32,7 +34,7 @@ RuneLite sidebar panel for the Kermaperseet clan.
 
 - Clan data is loaded from the clan's Google Apps Script (`script.google.com`). No player data is sent.
 - Boss icons are loaded from `raw.githubusercontent.com`.
-- With **Update Wise Old Man on logout** enabled, your username is sent to `api.wiseoldman.net`.
+- With **Update Wise Old Man on logout** enabled, your username is sent to `api.wiseoldman.net` (clan members only).
 
 The last loaded clan data is cached in RuneLite's plugin data folder so the panel works when the endpoint is down.
 

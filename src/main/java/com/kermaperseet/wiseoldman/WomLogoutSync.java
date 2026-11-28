@@ -114,10 +114,16 @@ public class WomLogoutSync
 		else if (event.getGameState() == GameState.LOGIN_SCREEN && loggedIn)
 		{
 			loggedIn = false;
-			if (config.updateWomOnLogout())
+			if (!config.updateWomOnLogout())
 			{
-				update(playerInfo.lastName());
+				return;
 			}
+			if (!playerInfo.isClanMember())
+			{
+				devLog.log("wom: not a clan member, skipped");
+				return;
+			}
+			update(playerInfo.lastName());
 		}
 	}
 

@@ -46,6 +46,8 @@ class ClanPanel extends PluginPanel implements PageOpener
 	private static final int SUPPORTED_VERSION = 1;
 	private static final Duration COUNTDOWN_INTERVAL = Duration.ofMinutes(1);
 	private static final Duration REFRESH_INTERVAL = Duration.ofMinutes(10);
+	private static final String NOT_MEMBER = "Log in on an account in the " + PlayerTracker.CLAN_NAME
+		+ " clan to see the clan panel.";
 
 	private final ClanFeed client;
 	private final WidgetFactory blocks;
@@ -67,6 +69,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 	private Instant loadedAt;
 	private Instant updatedAt;
 	private boolean loading;
+	private boolean active;
 	private String shownPageId;
 	private List<Runnable> liveUpdates = new ArrayList<>();
 
@@ -103,12 +106,18 @@ class ClanPanel extends PluginPanel implements PageOpener
 
 		add(top, BorderLayout.NORTH);
 		add(scrollPane, BorderLayout.CENTER);
+		showMessage(NOT_MEMBER);
 	}
 
 	@Override
 	public void onActivate()
 	{
-		if (data == null)
+		active = true;
+		if (!client.isAllowed())
+		{
+			showMessage(NOT_MEMBER);
+		}
+		else if (data == null)
 		{
 			client.loadSaved((saved, savedAt) -> SwingUtilities.invokeLater(() -> showSaved(saved, savedAt)));
 			refresh(false, false, "first open");
@@ -129,7 +138,34 @@ class ClanPanel extends PluginPanel implements PageOpener
 	@Override
 	public void onDeactivate()
 	{
+		active = false;
 		stopUpdates();
+	}
+
+	void membershipChanged(boolean member)
+	{
+		if (member)
+		{
+			devLog.log("panel: clan member, showing the panel");
+			if (active)
+			{
+				onActivate();
+			}
+			return;
+		}
+
+		devLog.log("panel: not a clan member, hiding the panel");
+		data = null;
+		loadedAt = null;
+		updatedAt = null;
+		loading = false;
+		stopUpdates();
+		topBar.setLoading(false);
+		topBar.setPages(new ArrayList<>(), null, Palette.from(null));
+		errorLine.clear();
+		lastUpdatedLine.clear();
+		versionLine.clear();
+		showMessage(NOT_MEMBER);
 	}
 
 	void stopUpdates()
@@ -140,6 +176,11 @@ class ClanPanel extends PluginPanel implements PageOpener
 
 	private void refresh(boolean quiet, boolean manual, String reason)
 	{
+		if (!client.isAllowed())
+		{
+			devLog.log("refresh: {} skipped, not a clan member", reason);
+			return;
+		}
 		if (loading)
 		{
 			devLog.log("refresh: {} skipped, already loading", reason);
@@ -170,6 +211,10 @@ class ClanPanel extends PluginPanel implements PageOpener
 				devLog.log("load: failed, {}", e.getMessage(), e);
 				SwingUtilities.invokeLater(() ->
 				{
+					if (!client.isAllowed())
+					{
+						return;
+					}
 					loading = false;
 					topBar.setLoading(false);
 					if (!quiet)
@@ -183,6 +228,10 @@ class ClanPanel extends PluginPanel implements PageOpener
 
 	private void show(ClanInfo data, Instant at)
 	{
+		if (!client.isAllowed())
+		{
+			return;
+		}
 		loading = false;
 		topBar.setLoading(false);
 		devLog.log("load: {} pages", data.getPages().size());
@@ -195,7 +244,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 
 	private void showSaved(ClanInfo data, Instant savedAt)
 	{
-		if (data == null || this.data != null)
+		if (data == null || this.data != null || !client.isAllowed())
 		{
 			return;
 		}
