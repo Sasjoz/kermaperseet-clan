@@ -46,6 +46,7 @@ public class ClanFeed
 	private final ScheduledExecutorService executor;
 	private final DebugLog devLog;
 
+	private volatile boolean allowed;
 	private volatile ClanInfo latest;
 	private volatile Instant latestAt;
 	private volatile Instant loadedAt;
@@ -77,6 +78,25 @@ public class ClanFeed
 		listeners.remove(listener);
 	}
 
+	/**
+	 * Only clan members may load or see the clan data. Turning this off drops the
+	 * data held in memory and tells listeners, so overlays clear too.
+	 */
+	public void setAllowed(boolean allowed)
+	{
+		this.allowed = allowed;
+		if (!allowed)
+		{
+			clear();
+			listeners.forEach(Runnable::run);
+		}
+	}
+
+	public boolean isAllowed()
+	{
+		return allowed;
+	}
+
 	public synchronized void clear()
 	{
 		latest = null;
@@ -103,6 +123,11 @@ public class ClanFeed
 
 	public void fetch(Consumer<ClanInfo> onSuccess, Consumer<Exception> onFailure)
 	{
+		if (!allowed)
+		{
+			onFailure.accept(new IOException("Not a clan member"));
+			return;
+		}
 		Consumer<Exception> failed = e ->
 		{
 			countFailure();
@@ -144,6 +169,11 @@ public class ClanFeed
 
 					String json = body.string();
 					ClanInfo data = parse(json);
+					if (!allowed)
+					{
+						onFailure.accept(new IOException("No longer a clan member"));
+						return;
+					}
 					if (override.isEmpty())
 					{
 						savedCopy.save(json);
@@ -163,6 +193,11 @@ public class ClanFeed
 
 	public void loadSaved(BiConsumer<ClanInfo, Instant> onLoaded)
 	{
+		if (!allowed)
+		{
+			onLoaded.accept(null, null);
+			return;
+		}
 		executor.execute(() ->
 		{
 			FeedCache.Saved saved = savedCopy.load();
@@ -172,7 +207,11 @@ public class ClanFeed
 				try
 				{
 					data = parse(saved.getJson());
-					if (latest == null)
+					if (!allowed)
+					{
+						data = null;
+					}
+					else if (latest == null)
 					{
 						remember(data, saved.getSavedAt());
 					}
@@ -193,6 +232,12 @@ public class ClanFeed
 
 	public void recent(String reason, Consumer<ClanInfo> onData)
 	{
+		if (!allowed)
+		{
+			devLog.log("{}: not a clan member, not loading", reason);
+			onData.accept(null);
+			return;
+		}
 		ClanInfo data = latest;
 		Instant fetchedAt = latestAt;
 		if (data != null && fetchedAt != null && Instant.now().isBefore(fetchedAt.plus(FRESH)))

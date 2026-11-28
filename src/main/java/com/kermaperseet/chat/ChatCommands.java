@@ -59,7 +59,7 @@ public class ChatCommands
 	{
 		PlayerSnapshot player = playerInfo.get();
 		boolean own = chat.getType() == ChatMessageType.PRIVATECHATOUT || player.isNamed(Text.sanitize(chat.getName()));
-		if (!own)
+		if (!own || !playerInfo.isClanMember())
 		{
 			return;
 		}

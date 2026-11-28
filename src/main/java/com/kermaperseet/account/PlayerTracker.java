@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.swing.SwingUtilities;
@@ -24,11 +25,17 @@ import net.runelite.api.events.GameTick;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.util.Text;
 
 @Singleton
 public class PlayerTracker
 {
+	/**
+	 * The in-game clan name. Only accounts in this clan get the panel, clan data and syncing.
+	 */
+	public static final String CLAN_NAME = "Kermaperseet";
 	private static final int HOP_GRACE_TICKS = 25;
+	private static final int LEAVE_GRACE_TICKS = 50;
 
 	private final Client client;
 	private final ClientThread clientThread;
@@ -38,6 +45,10 @@ public class PlayerTracker
 	private volatile PlayerSnapshot state = PlayerSnapshot.LOGGED_OUT;
 	private volatile String lastName;
 	private Runnable listener;
+	private Consumer<Boolean> membershipListener;
+	private volatile boolean member;
+	private String memberName;
+	private int outOfClanTicks;
 	private boolean pending;
 	private int hopTicks;
 
@@ -64,7 +75,29 @@ public class PlayerTracker
 	{
 		eventBus.unregister(this);
 		listener = null;
+		membershipListener = null;
 		state = PlayerSnapshot.LOGGED_OUT;
+		member = false;
+		memberName = null;
+		outOfClanTicks = 0;
+	}
+
+	/**
+	 * Called with the new value whenever clan membership changes. Runs on the client thread.
+	 */
+	public void onMembershipChanged(Consumer<Boolean> listener)
+	{
+		this.membershipListener = listener;
+	}
+
+	/**
+	 * True while the logged-in account is in the clan. After logout it stays true
+	 * if the last logged-in account was in the clan, so logout syncing and
+	 * notifications keep working. False until a clan account has logged in.
+	 */
+	public boolean isClanMember()
+	{
+		return member;
 	}
 
 	public PlayerSnapshot get()
@@ -117,6 +150,48 @@ public class PlayerTracker
 		{
 			read();
 		}
+		checkStillInClan();
+	}
+
+	private void checkStillInClan()
+	{
+		if (!member || hopTicks > 0 || client.getGameState() != GameState.LOGGED_IN)
+		{
+			outOfClanTicks = 0;
+			return;
+		}
+		if (isOurClan(client.getClanChannel(ClanID.CLAN)))
+		{
+			outOfClanTicks = 0;
+		}
+		else if (++outOfClanTicks >= LEAVE_GRACE_TICKS)
+		{
+			devLog.log("clan: no longer in {}", CLAN_NAME);
+			setMember(false, null);
+		}
+	}
+
+	private static boolean isOurClan(ClanChannel channel)
+	{
+		return channel != null && channel.getName() != null
+			&& Text.standardize(channel.getName()).equals(Text.standardize(CLAN_NAME));
+	}
+
+	private void setMember(boolean next, String name)
+	{
+		memberName = name;
+		outOfClanTicks = 0;
+		if (member == next)
+		{
+			return;
+		}
+		member = next;
+		devLog.log("clan: member {}", next);
+		Consumer<Boolean> listener = membershipListener;
+		if (listener != null)
+		{
+			listener.accept(next);
+		}
 	}
 
 	private void read()
@@ -136,6 +211,15 @@ public class PlayerTracker
 			return;
 		}
 		hopTicks = 0;
+
+		if (isOurClan(channel))
+		{
+			setMember(true, name);
+		}
+		else if (!name.equals(memberName))
+		{
+			setMember(false, null);
+		}
 
 		ClanSettings settings = client.getClanSettings(ClanID.CLAN);
 		ClanMember member = settings == null ? null : settings.findMember(name);

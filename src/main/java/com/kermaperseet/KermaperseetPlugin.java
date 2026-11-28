@@ -41,6 +41,9 @@ import net.runelite.client.util.ImageUtil;
 )
 public class KermaperseetPlugin extends Plugin
 {
+	// The sidebar sorts buttons by priority, lowest first, so this keeps ours at the bottom.
+	private static final int NAV_PRIORITY = Integer.MAX_VALUE;
+
 	@Inject
 	private Injector injector;
 
@@ -114,11 +117,12 @@ public class KermaperseetPlugin extends Plugin
 		navButton = NavigationButton.builder()
 			.tooltip("Kermaperseet")
 			.icon(icon)
-			.priority(5)
+			.priority(NAV_PRIORITY)
 			.panel(panel)
 			.build();
 
 		clientToolbar.addNavigation(navButton);
+		playerInfo.onMembershipChanged(this::membershipChanged);
 		playerInfo.start(panel::playerChanged);
 		chatCommands.start();
 		loginMessage.start();
@@ -148,10 +152,27 @@ public class KermaperseetPlugin extends Plugin
 		navButton = null;
 		panel = null;
 
-		clanData.clear();
+		clanData.setAllowed(false);
 		SwingUtilities.invokeLater(icons::clear);
 		clientThread.invoke(teamDots::clear);
 		log.debug("Kermaperseet stopped");
+	}
+
+	private void membershipChanged(boolean member)
+	{
+		clanData.setAllowed(member);
+		if (member && clanData.latest() == null)
+		{
+			// Lets the bingo icons work from the saved copy before the first load.
+			clanData.loadSaved((data, savedAt) -> {});
+		}
+		SwingUtilities.invokeLater(() ->
+		{
+			if (panel != null)
+			{
+				panel.membershipChanged(member);
+			}
+		});
 	}
 
 	@Subscribe
