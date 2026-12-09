@@ -120,7 +120,8 @@ const EVENT_METRICS = [
   [/nex/i, 'nex'],
   [/\bgwd\b|graardor/i, 'general_graardor'],
   [/wintertodt/i, 'wintertodt'],
-  [/tempoross/i, 'tempoross']
+  [/tempoross/i, 'tempoross'],
+  [/zalcano/i, 'zalcano']
 ];
 
 function loadApiEvents() {
