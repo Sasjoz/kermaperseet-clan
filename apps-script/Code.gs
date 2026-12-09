@@ -117,12 +117,62 @@ const EVENT_METRICS = [
   [/vet'?ion/i, 'vetion'],
   [/venenatis|hämähäkki/i, 'venenatis'],
   [/\bcorp\b|corporeal/i, 'corporeal_beast'],
-  [/nex/i, 'nex'],
+  [/\bnex\b/i, 'nex'],
   [/\bgwd\b|graardor/i, 'general_graardor'],
   [/wintertodt/i, 'wintertodt'],
   [/tempoross/i, 'tempoross'],
-  [/zalcano/i, 'zalcano']
+  [/zalcano/i, 'zalcano'],
+  [/\bcg\b|corrupted gauntlet/i, 'the_corrupted_gauntlet'],
+  [/inferno|\bzuk\b/i, 'tzkal_zuk'],
+  [/fight caves|\bjad\b/i, 'tztok_jad'],
+  [/phosani/i, 'phosanis_nightmare'],
+  [/\bdks?\b|dagannoth kings/i, 'dagannoth_rex'],
+  [/\bkq\b/i, 'kalphite_queen'],
+  [/\bkbd\b/i, 'king_black_dragon'],
+  [/\bsara\b|zilyana/i, 'commander_zilyana'],
+  [/\barma\b|kree'?arra/i, 'kreearra'],
+  [/\bzammy\b|k'?ril/i, 'kril_tsutsaroth'],
+  [/\bhydra\b/i, 'alchemical_hydra'],
+  [/muspah/i, 'phantom_muspah'],
+  [/\bsire\b/i, 'abyssal_sire'],
+  [/\bcerb/i, 'cerberus'],
+  [/\bgotr\b|guardians of the rift/i, 'guardians_of_the_rift'],
+  [/colosseum|\bcolo\b/i, 'sol_heredit'],
+  [/barrows/i, 'barrows_chests'],
+  [/\bdt2\b/i, 'vardorvis'],
+  [/titans/i, 'the_royal_titans'],
+  [/hueycoatl|\bhuey\b/i, 'the_hueycoatl'],
+  [/\bthermy\b/i, 'thermonuclear_smoke_devil']
 ];
+
+// Wise Old Man boss and minigame metrics that have an icon. Used when no
+// nickname above matches: the event title is searched for the full name.
+const TITLE_METRICS = [
+  'abyssal_sire', 'alchemical_hydra', 'amoxliatl', 'araxxor', 'artio', 'barrows_chests',
+  'brutus', 'bryophyta', 'callisto', 'calvarion', 'cerberus', 'chambers_of_xeric',
+  'chambers_of_xeric_challenge_mode', 'chaos_elemental', 'chaos_fanatic', 'commander_zilyana',
+  'corporeal_beast', 'crazy_archaeologist', 'dagannoth_prime', 'dagannoth_rex',
+  'dagannoth_supreme', 'deranged_archaeologist', 'doom_of_mokhaiotl', 'duke_sucellus',
+  'general_graardor', 'giant_mole', 'grotesque_guardians', 'guardians_of_the_rift', 'hespori',
+  'kalphite_queen', 'king_black_dragon', 'kraken', 'kreearra', 'kril_tsutsaroth',
+  'lunar_chests', 'mimic', 'nex', 'nightmare', 'obor', 'phantom_muspah',
+  'phosanis_nightmare', 'sarachnis', 'scorpia', 'scurrius', 'shellbane_gryphon', 'skotizo',
+  'sol_heredit', 'spindel', 'tempoross', 'the_corrupted_gauntlet', 'the_fractured_archive',
+  'the_gauntlet', 'the_hueycoatl', 'the_leviathan', 'the_royal_titans', 'the_whisperer',
+  'theatre_of_blood', 'theatre_of_blood_hard_mode', 'thermonuclear_smoke_devil',
+  'tombs_of_amascut', 'tombs_of_amascut_expert', 'tzkal_zuk', 'tztok_jad', 'vardorvis',
+  'venenatis', 'vetion', 'vorkath', 'wintertodt', 'yama', 'zalcano', 'zulrah'
+].sort((a, b) => b.length - a.length);
+
+function metricFromTitle(title) {
+  const match = EVENT_METRICS.find(m => m[0].test(title));
+  if (match) {
+    return match[1];
+  }
+  const words = ' ' + String(title).toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+  return TITLE_METRICS.find(metric =>
+    words.indexOf(' ' + metric.replace(/^the_/, '').replace(/_/g, ' ') + ' ') >= 0) || '';
+}
 
 function loadApiEvents() {
   const props = PropertiesService.getScriptProperties();
@@ -152,11 +202,10 @@ function loadApiEvents() {
   const list = Array.isArray(body) ? body : body.postedEvents || body.events || [];
   return list.filter(e => e.title && e.startTime).map(e => {
     const title = cleanTitle(e.title);
-    const match = EVENT_METRICS.find(m => m[0].test(title));
     return {
       name: title,
       kind: 'event',
-      metric: match ? match[1] : '',
+      metric: metricFromTitle(title),
       colour: apiColour(e.color),
       startsAt: new Date(Number(e.startTime) * 1000).toISOString(),
       endsAt: e.endTime ? new Date(Number(e.endTime) * 1000).toISOString() : null,
