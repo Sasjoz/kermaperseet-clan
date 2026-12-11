@@ -8,11 +8,15 @@ The plugin only works for members of the Kermaperseet clan. Until you log in on 
 
 - Skill and Boss of the Week with live standings and your own place
 - Weekly EHP and EHB leaderboards for the clan, with your own place
+- "This week" and "Next week" on the home page, with your place and the leader on running competitions
 - Upcoming and current clan events, with the next one and a countdown on its own tab
-- Notifications before and when events start, with a toggle per event type
+- Notifications before and when events start, with a toggle per event type, and a reminder bell per event
+- Click a section's title to collapse or expand it
 - Links to the clan Discord and Wise Old Man
-- `!sotw` and `!botw` chat commands (only you see the reply)
+- `!sotw`, `!botw`, `!next` and `!bingo` chat commands. Clanmates' commands in clan chat are answered too. Only you see the reply
 - Optional login message with this week's challenges
+- A one-time summary in chat when Skill or Boss of the Week ends
+- Bingo drop hints: a chat message when a drop counts for one of your team's unfinished tiles
 - Bingo boards, team standings and tile details
 - Bingo team dots in chat and above heads, plus a team/UTC time overlay for screenshot proof
 
@@ -22,10 +26,13 @@ The plugin only works for members of the Kermaperseet clan. Until you log in on 
 | --- | --- |
 | Show times in UTC | Off |
 | Login message | Off |
+| Answer clanmates' commands | On |
+| Week-end summary | On |
 | Update Wise Old Man on logout | Off |
 | Team icons in chat | On |
 | Team icons above heads | On |
 | Bingo team overlay | On |
+| Bingo drop hints | On |
 | Notify for clan events / Bingo | On |
 | Notify for SOTW / BOTW | Off |
 | Notify before start (minutes) / when it starts | On (30) / On |

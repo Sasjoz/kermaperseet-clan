@@ -35,11 +35,33 @@ public interface KermaperseetConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "answerClanCommands",
+		name = "Answer clanmates' commands",
+		description = "When a clanmate types !sotw, !botw, !next or !bingo in clan chat, show their answer in your chat. Only you see it",
+		position = 2
+	)
+	default boolean answerClanCommands()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "weekEndSummary",
+		name = "Week-end summary",
+		description = "When Skill or Boss of the Week ends, show the top 3 and your place in chat once",
+		position = 3
+	)
+	default boolean weekEndSummary()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "updateWomOnLogout",
 		name = "Update Wise Old Man on logout",
 		description = "Update your Wise Old Man profile when you log out after making progress",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
-		position = 2
+		position = 4
 	)
 	default boolean updateWomOnLogout()
 	{
@@ -49,7 +71,7 @@ public interface KermaperseetConfig extends Config
 	@ConfigSection(
 		name = "Bingo",
 		description = "Bingo team icons and overlay",
-		position = 3
+		position = 5
 	)
 	String bingoSection = "bingo";
 
@@ -89,10 +111,22 @@ public interface KermaperseetConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(
+		keyName = "bingoDropHints",
+		name = "Drop hints",
+		description = "Tell you in chat when a drop counts for one of your team's unfinished tiles",
+		position = 3,
+		section = bingoSection
+	)
+	default boolean bingoDropHints()
+	{
+		return true;
+	}
+
 	@ConfigSection(
 		name = "Event notifications",
 		description = "Notifications before and when clan events start",
-		position = 4
+		position = 6
 	)
 	String notificationSection = "notifications";
 

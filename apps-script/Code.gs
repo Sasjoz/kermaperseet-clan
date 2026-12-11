@@ -236,8 +236,11 @@ function apiColour(color) {
   return '';
 }
 
+// Ended competitions stay in the feed this long, for the week-end summary.
+const ENDED_DAYS = 7;
+
 function loadCompetitions(groupId) {
-  const result = { current: [], upcoming: [] };
+  const result = { current: [], upcoming: [], ended: [] };
   if (!groupId) {
     return result;
   }
@@ -249,7 +252,8 @@ function loadCompetitions(groupId) {
   (list || []).forEach(c => {
     const start = Date.parse(c.startsAt);
     const end = Date.parse(c.endsAt);
-    if (end < now) {
+    const ended = end < now;
+    if (ended && now - end > ENDED_DAYS * 86400000) {
       return;
     }
 
@@ -269,7 +273,7 @@ function loadCompetitions(groupId) {
         .filter(p => p.progress.gained > 0)
         .map(p => ({ name: p.player.displayName, gained: p.progress.gained }))) || [];
       competition.standingsAt = new Date().toISOString();
-      result.current.push(competition);
+      (ended ? result.ended : result.current).push(competition);
     } else {
       result.upcoming.push(competition);
     }
@@ -570,9 +574,9 @@ function setup() {
     Blocks: [
       ['page', 'type', 'settings'],
       ['home', 'header', 'title=Kermaperseet; subtitle=Welcome to the clan'],
-      ['home', 'competition', 'which=current; type=all; title=This week; skill_page=competitions; boss_page=competitions'],
+      ['home', 'week', 'week=this; skill_page=competitions; boss_page=competitions; event_page=events; bingo_page=bingo'],
       ['home', 'my_ranks', 'competitions=weekly_ehp,weekly_ehb; title=Your week'],
-      ['home', 'events', 'when=both; kind=event,bingo; limit=3; title=Events; event_page=events; bingo_page=bingo'],
+      ['home', 'week', 'week=next; limit=5'],
       ['home', 'links', 'title=Links'],
       ['competitions', 'header', 'title=Competitions; subtitle=Skill and Boss of the Week'],
       ['competitions', 'competition', 'type=skill; layout=hero; title=Skill of the Week'],

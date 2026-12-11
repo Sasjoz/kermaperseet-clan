@@ -10,9 +10,11 @@ import com.kermaperseet.components.Palette;
 import com.kermaperseet.components.Section;
 import com.kermaperseet.components.ShapeIcon;
 import com.kermaperseet.components.TimeBar;
+import com.kermaperseet.components.ToggleGlyph;
 import com.kermaperseet.model.ClanEvent;
 import com.kermaperseet.model.WidgetSpec;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
@@ -58,8 +60,30 @@ class NextEventWidget implements WidgetRenderer
 		Card card = new Card(new BorderLayout(0, Gaps.TITLE_GAP));
 		card.setOutline(colours.getAccent());
 		String caption = next.running ? "Happening now" : TimedEvent.caption(event);
-		card.add(new IconCaption(caption, icon, event.getName(), colours.resolve(event.getColour(), colours.getValue()),
-			Fonts.boldName().deriveFont(NAME_SIZE), INNER_WIDTH, colours), BorderLayout.NORTH);
+		boolean bell = !next.running && !next.isAllDay() && block.booleanSetting("reminders", true);
+		int captionWidth = bell ? INNER_WIDTH - 2 * (ToggleGlyph.width() + Gaps.ITEM_GAP) : INNER_WIDTH;
+		IconCaption title = new IconCaption(caption, icon, event.getName(), colours.resolve(event.getColour(), colours.getValue()),
+			Fonts.boldName().deriveFont(NAME_SIZE), captionWidth, colours);
+		if (bell)
+		{
+			// equal slots on both sides keep the title centred
+			JPanel top = new JPanel(new BorderLayout(Gaps.ITEM_GAP, 0));
+			top.setOpaque(false);
+			JPanel balance = new JPanel();
+			balance.setOpaque(false);
+			balance.setPreferredSize(new Dimension(ToggleGlyph.width(), ToggleGlyph.width()));
+			JPanel bellSlot = new JPanel(new BorderLayout());
+			bellSlot.setOpaque(false);
+			bellSlot.add(context.reminderBell(event), BorderLayout.NORTH);
+			top.add(balance, BorderLayout.WEST);
+			top.add(title, BorderLayout.CENTER);
+			top.add(bellSlot, BorderLayout.EAST);
+			card.add(top, BorderLayout.NORTH);
+		}
+		else
+		{
+			card.add(title, BorderLayout.NORTH);
+		}
 
 		JPanel details = new JPanel(new DynamicGridLayout(0, 1, 0, 2));
 		details.setOpaque(false);

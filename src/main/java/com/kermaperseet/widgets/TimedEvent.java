@@ -61,6 +61,18 @@ public class TimedEvent
 		return kind.isEmpty() ? "event" : kind;
 	}
 
+	/** Identifies one event for reminders, stable across refreshes. */
+	public static String reminderKey(ClanEvent event)
+	{
+		return event.getName() + "|" + event.getStartsAt();
+	}
+
+	public boolean isCompetition()
+	{
+		String kind = kind(event);
+		return kind.equals("skill") || kind.equals("boss");
+	}
+
 	public static String caption(ClanEvent event)
 	{
 		switch (kind(event))

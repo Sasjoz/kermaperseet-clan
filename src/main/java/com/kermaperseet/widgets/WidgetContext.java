@@ -1,7 +1,9 @@
 package com.kermaperseet.widgets;
 
 import com.kermaperseet.DebugLog;
+import com.kermaperseet.SavedState;
 import com.kermaperseet.model.WidgetSpec;
+import com.kermaperseet.model.ClanEvent;
 import com.kermaperseet.model.ClanInfo;
 import com.kermaperseet.model.Competition;
 import com.kermaperseet.model.Competitions;
@@ -13,12 +15,15 @@ import com.kermaperseet.components.IconShapes;
 import com.kermaperseet.components.LiveLabel;
 import com.kermaperseet.components.Palette;
 import com.kermaperseet.components.TimeBar;
+import com.kermaperseet.components.ToggleGlyph;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Shape;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import java.util.function.Supplier;
 import javax.swing.Icon;
 import javax.swing.JComponent;
@@ -39,6 +44,7 @@ public class WidgetContext
 	DebugLog devLog;
 	BingoView bingoView;
 	List<Runnable> liveUpdates;
+	SavedState saved;
 
 	public JLabel metricIcon(String metric, int size)
 	{
@@ -81,6 +87,35 @@ public class WidgetContext
 			.filter(c -> c.getWomId() > 0 && setting.trim().equals(String.valueOf(c.getWomId())))
 			.findFirst()
 			.orElse(null);
+	}
+
+	/**
+	 * The competition a Skill or Boss of the Week event stands for, or null.
+	 * Events made from competitions share their type and start time.
+	 */
+	public Competition competitionFor(ClanEvent event)
+	{
+		Competitions competitions = data.getCompetitions();
+		String kind = TimedEvent.kind(event);
+		if (competitions == null || !(kind.equals("skill") || kind.equals("boss")))
+		{
+			return null;
+		}
+		return Stream.of(competitions.getCurrent(), competitions.getUpcoming())
+			.filter(Objects::nonNull)
+			.flatMap(List::stream)
+			.filter(c -> kind.equalsIgnoreCase(c.getType()))
+			.filter(c -> Objects.equals(c.getStartsAt(), event.getStartsAt()) || Objects.equals(c.getName(), event.getName()))
+			.findFirst()
+			.orElse(null);
+	}
+
+	/** Bell that turns a reminder for this event on and off. */
+	public ToggleGlyph reminderBell(ClanEvent event)
+	{
+		String key = TimedEvent.reminderKey(event);
+		return new ToggleGlyph(IconShapes.BELL, saved.contains(SavedState.REMINDERS, key), colours,
+			"Reminder on, click to turn off", "Remind me", () -> saved.toggle(SavedState.REMINDERS, key));
 	}
 
 	public ShapeIcon mutedGlyph(String name, int size)

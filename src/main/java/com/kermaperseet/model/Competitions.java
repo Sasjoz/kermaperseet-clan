@@ -10,6 +10,7 @@ public class Competitions
 	private List<Competition> current = new ArrayList<>();
 	private List<Competition> upcoming = new ArrayList<>();
 	private List<Competition> weekly = new ArrayList<>();
+	private List<Competition> ended = new ArrayList<>();
 
 	public Competition current(String type)
 	{

@@ -30,14 +30,16 @@ public class LoginMessage
 	private final KermaperseetConfig config;
 	private final DebugLog devLog;
 	private final PlayerTracker playerInfo;
+	private final WeekEndSummary weekEndSummary;
 
 	private boolean greeted;
 	private int waitTicks;
 
 	@Inject
 	LoginMessage(ClanFeed clanData, Client client, ClientThread clientThread, ChatSender chatSender,
-		EventBus eventBus, KermaperseetConfig config, DebugLog devLog, PlayerTracker playerInfo)
+		EventBus eventBus, KermaperseetConfig config, DebugLog devLog, PlayerTracker playerInfo, WeekEndSummary weekEndSummary)
 	{
+		this.weekEndSummary = weekEndSummary;
 		this.playerInfo = playerInfo;
 		this.clanData = clanData;
 		this.client = client;
@@ -105,7 +107,7 @@ public class LoginMessage
 	private boolean needsLoginLoad()
 	{
 		return config.loginMessage() || config.teamIconsInChat() || config.teamIconsAboveHeads()
-			|| config.bingoTeamOverlay();
+			|| config.bingoTeamOverlay() || config.weekEndSummary() || config.bingoDropHints();
 	}
 
 	private void greet(ClanInfo data)
@@ -115,6 +117,7 @@ public class LoginMessage
 			devLog.log("login: no clan data");
 			return;
 		}
+		weekEndSummary.show(data);
 		if (!config.loginMessage())
 		{
 			devLog.log("login: message turned off");

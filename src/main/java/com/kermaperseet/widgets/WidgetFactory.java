@@ -25,6 +25,7 @@ public class WidgetFactory
 		renderers.put("links", new LinksWidget());
 		renderers.put("events", new EventsWidget());
 		renderers.put("next_event", new NextEventWidget());
+		renderers.put("week", new WeekWidget());
 		renderers.put("competition", new CompetitionWidget());
 		renderers.put("leaderboard", new LeaderboardWidget());
 		renderers.put("player", new PlayerWidget());

@@ -2,6 +2,8 @@ package com.kermaperseet.widgets;
 
 import com.kermaperseet.model.WidgetSpec;
 import com.kermaperseet.model.ClanEvent;
+import com.kermaperseet.model.Competition;
+import com.kermaperseet.model.Ranks;
 import com.kermaperseet.components.EntryRow;
 import com.kermaperseet.components.ShapeIcon;
 import com.kermaperseet.components.IconShapes;
@@ -96,7 +98,7 @@ class EventsWidget implements WidgetRenderer
 		return new Section(header, card);
 	}
 
-	private static EntryRow entry(TimedEvent timed, boolean showTime, WidgetSpec block, WidgetContext context)
+	static EntryRow entry(TimedEvent timed, boolean showTime, WidgetSpec block, WidgetContext context)
 	{
 		ClanEvent event = timed.event;
 		Palette colours = context.getColours();
@@ -105,12 +107,24 @@ class EventsWidget implements WidgetRenderer
 		JComponent icon = event.getMetric() == null || event.getMetric().isEmpty()
 			? new JLabel(glyph)
 			: context.metricIcon(event.getMetric(), EntryRow.ICON_SIZE, glyph);
+		boolean upcoming = timed.start != null && !timed.isAllDay() && Instant.now().isBefore(timed.start);
+		JComponent bell = upcoming && block.booleanSetting("reminders", true) ? context.reminderBell(event) : null;
 
-		EntryRow row = new EntryRow(icon, event.getName(), colours.resolve(event.getColour(), colours.getValue()), ROW_WIDTH);
+		EntryRow row = new EntryRow(icon, event.getName(), colours.resolve(event.getColour(), colours.getValue()), ROW_WIDTH, bell);
 		row.addCaption(TimedEvent.caption(event), colours);
 		if (showTime && !timed.running)
 		{
 			row.addLine(context.liveLabel(timed::timeText, colours.getMuted(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
+		}
+		if (timed.running && block.booleanSetting("ranks", true))
+		{
+			Competition competition = context.competitionFor(event);
+			String ranks = competition == null ? null
+				: Ranks.line(competition, context.getPlayer().isLoggedIn() ? context.getPlayer()::isNamed : null);
+			if (ranks != null)
+			{
+				row.addLine(LabelUtil.label(ranks, colours.getValue(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
+			}
 		}
 
 		if (timed.running || bingo)
