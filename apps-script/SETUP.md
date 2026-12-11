@@ -41,7 +41,26 @@ Events tab: a `next_event` block shows the next (or currently running) event wit
 description. Give the `events` block below it `offset=1` so the same event isn't listed twice, and
 `kind=event,bingo` to keep SOTW/BOTW out of the list.
 
-Chat message wording can use `{skill}`, `{boss}`, `{timeLeft}` and `{you}`. Leave it empty for the defaults.
+Home page: a `week` block lists the clan events and Skill/Boss of the Week for one week, like a calendar.
+`week=this` shows what is running now and what is still to come this week; `week=next` shows what starts
+next week. Running competitions show your place and the leader. Other settings: `kind` (e.g. `event,bingo`),
+`limit` (default 8), `first_day` (default `monday`), `title`, `ranks=false` to hide places,
+`reminders=false` to hide the reminder bells. Example rows for the Blocks tab:
+
+| page | type | settings |
+| --- | --- | --- |
+| home | week | `week=this; skill_page=competitions; boss_page=competitions; event_page=events; bingo_page=bingo` |
+| home | week | `week=next; limit=5` |
+
+Every titled block can be collapsed in the panel by clicking its title; the plugin remembers it per player.
+Upcoming events in `events`, `next_event` and `week` blocks have a bell to turn on a reminder for just that event.
+
+Chat message wording can use `{skill}`, `{boss}`, `{timeLeft}`, `{who}` (You, or the clanmate who asked),
+`{you}` (their place and gain) and `{leader}`. Leave it empty for the defaults. Don't write "You:" in the
+command wording, because clanmates' commands are answered too: use `{who}:` instead.
+
+The script also sends competitions that ended in the last 7 days, so the plugin can show a one-time
+week-end summary with the top 3.
 
 ## Events from Raid-Helper
 

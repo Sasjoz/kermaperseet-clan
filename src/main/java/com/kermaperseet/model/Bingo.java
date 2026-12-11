@@ -3,6 +3,9 @@ package com.kermaperseet.model;
 import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import lombok.Data;
 
 @Data
@@ -37,6 +40,53 @@ public class Bingo
 			.filter(team -> team.getName() != null && team.getName().equals(teamName))
 			.findFirst()
 			.orElse(null);
+	}
+
+	/** The team that has a member isPlayer says yes to, or null. */
+	public Team teamWithMember(Predicate<String> isPlayer)
+	{
+		return teams == null ? null : teams.stream()
+			.filter(team -> team.getMembers() != null && team.getMembers().stream().anyMatch(m -> isPlayer.test(m.getName())))
+			.findFirst()
+			.orElse(null);
+	}
+
+	/**
+	 * Tiles that itemId counts for and that team hasn't finished: either the
+	 * tile's own item, or the item of a part the team hasn't finished.
+	 */
+	public List<Tile> openTilesFor(Team team, int itemId)
+	{
+		if (tiles == null || itemId <= 0)
+		{
+			return new ArrayList<>();
+		}
+		return tiles.stream()
+			.filter(tile -> !isDone(team, tile.getNum()))
+			.filter(tile -> tile.getItemId() == itemId || (tile.getParts() != null && tile.getParts().stream()
+				.anyMatch(part -> part.getItemId() == itemId && !isPartDone(team, tile.getNum(), part.getName()))))
+			.collect(Collectors.toList());
+	}
+
+	private static Progress progress(Team team, int num)
+	{
+		return team == null || team.getProgress() == null ? null : team.getProgress().stream()
+			.filter(p -> p.getNum() == num)
+			.findFirst()
+			.orElse(null);
+	}
+
+	private static boolean isDone(Team team, int num)
+	{
+		Progress progress = progress(team, num);
+		return progress != null && progress.getStatus() == Status.DONE;
+	}
+
+	private static boolean isPartDone(Team team, int num, String partName)
+	{
+		Progress progress = progress(team, num);
+		return progress != null && progress.getParts() != null && progress.getParts().stream()
+			.anyMatch(part -> part.isDone() && Objects.equals(part.getName(), partName));
 	}
 
 	public Tile tile(int num)

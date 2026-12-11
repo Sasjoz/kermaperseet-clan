@@ -3,9 +3,12 @@ package com.kermaperseet.components;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Cursor;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -18,9 +21,12 @@ import net.runelite.client.ui.FontManager;
 public class SectionHeader extends JPanel
 {
 	private static final int LINE_GAP = 4;
+	private static final int CHEVRON_SIZE = 10;
 
 	private final JLabel title = new JLabel();
+	private final String name;
 	private String text;
+	private JLabel chevron;
 	private final int width;
 	private final boolean centred;
 	private JLabel asideLabel;
@@ -41,6 +47,7 @@ public class SectionHeader extends JPanel
 	{
 		super(new BorderLayout(Gaps.ITEM_GAP, 0));
 		setOpaque(false);
+		this.name = text;
 		this.text = text;
 		this.width = width;
 		this.centred = centred;
@@ -50,6 +57,48 @@ public class SectionHeader extends JPanel
 		title.setHorizontalAlignment(centred ? SwingConstants.CENTER : SwingConstants.LEFT);
 		LabelUtil.setText(title, text, width, centred);
 		add(title, BorderLayout.CENTER);
+	}
+
+	/** The title as given, used to remember this section's state. */
+	public String getName()
+	{
+		return name;
+	}
+
+	/**
+	 * Adds an arrow and makes the header clickable; onToggle runs on each click.
+	 */
+	void makeCollapsible(boolean collapsed, Runnable onToggle)
+	{
+		chevron = new JLabel();
+		add(chevron, BorderLayout.WEST);
+		showCollapsed(collapsed);
+		setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseReleased(MouseEvent e)
+			{
+				if (contains(e.getPoint()))
+				{
+					onToggle.run();
+				}
+			}
+		});
+		fitTitle();
+	}
+
+	void showCollapsed(boolean collapsed)
+	{
+		if (chevron == null)
+		{
+			return;
+		}
+		Color colour = line != null ? line : title.getForeground();
+		chevron.setIcon(new ShapeIcon(collapsed ? IconShapes.CHEVRON_RIGHT : IconShapes.CHEVRON, colour, CHEVRON_SIZE));
+		String tip = collapsed ? "Show" : "Hide";
+		setToolTipText(tip);
+		getAccessibleContext().setAccessibleName(tip + " " + name);
 	}
 
 	public static SectionHeader pageTitle(String text, Color colour, float size)
@@ -107,7 +156,8 @@ public class SectionHeader extends JPanel
 	private void fitTitle()
 	{
 		int asideWidth = asideLabel == null ? 0 : asideLabel.getPreferredSize().width + Gaps.ITEM_GAP;
-		LabelUtil.setText(title, text, width - asideWidth, centred);
+		int chevronWidth = chevron == null ? 0 : CHEVRON_SIZE + Gaps.ITEM_GAP;
+		LabelUtil.setText(title, text, width - asideWidth - chevronWidth, centred);
 		revalidate();
 	}
 

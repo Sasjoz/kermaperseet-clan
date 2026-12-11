@@ -20,9 +20,16 @@ public class EntryRow extends Card
 
 	public EntryRow(JComponent icon, String name, Color nameColour, int width)
 	{
+		this(icon, name, nameColour, width, null);
+	}
+
+	/** aside, when given, sits at the right of the name, e.g. a reminder bell. */
+	public EntryRow(JComponent icon, String name, Color nameColour, int width, JComponent aside)
+	{
 		super(new BorderLayout(0, Gaps.ITEM_GAP), false);
 		setBorder(new EmptyBorder(Gaps.ITEM_GAP, Gaps.ITEM_GAP, Gaps.ITEM_GAP, Gaps.ITEM_GAP));
-		textWidth = width - 2 * Gaps.ITEM_GAP - ICON_SLOT - Gaps.PADDING;
+		int asideWidth = aside == null ? 0 : aside.getPreferredSize().width + Gaps.ITEM_GAP;
+		textWidth = width - 2 * Gaps.ITEM_GAP - ICON_SLOT - Gaps.PADDING - asideWidth;
 
 		JPanel slot = new JPanel(new GridBagLayout());
 		slot.setOpaque(false);
@@ -39,6 +46,13 @@ public class EntryRow extends Card
 		top.setOpaque(false);
 		top.add(slot, BorderLayout.WEST);
 		top.add(lines, BorderLayout.CENTER);
+		if (aside != null)
+		{
+			JPanel asideSlot = new JPanel(new BorderLayout());
+			asideSlot.setOpaque(false);
+			asideSlot.add(aside, BorderLayout.NORTH);
+			top.add(asideSlot, BorderLayout.EAST);
+		}
 		add(top, BorderLayout.CENTER);
 	}
 

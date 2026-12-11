@@ -10,8 +10,10 @@ import com.kermaperseet.bingo.TeamOverlay;
 import com.kermaperseet.bingo.TeamRoster;
 import com.kermaperseet.widgets.MetricIcons;
 import com.kermaperseet.widgets.TimeFormat;
+import com.kermaperseet.chat.BingoDropHints;
 import com.kermaperseet.chat.ChatCommands;
 import com.kermaperseet.chat.LoginMessage;
+import com.kermaperseet.chat.WeekEndSummary;
 import com.kermaperseet.model.ClanFeed;
 import com.kermaperseet.model.FeedCache;
 import com.kermaperseet.account.PlayerTracker;
@@ -64,6 +66,12 @@ public class KermaperseetPlugin extends Plugin
 
 	@Inject
 	private LoginMessage loginMessage;
+
+	@Inject
+	private BingoDropHints dropHints;
+
+	@Inject
+	private WeekEndSummary weekEndSummary;
 
 	@Inject
 	private WomLogoutSync logoutUpdate;
@@ -126,6 +134,8 @@ public class KermaperseetPlugin extends Plugin
 		playerInfo.start(panel::playerChanged);
 		chatCommands.start();
 		loginMessage.start();
+		dropHints.start();
+		weekEndSummary.start();
 		logoutUpdate.start();
 		teamRoster.start();
 		teamChatIcons.start();
@@ -142,6 +152,8 @@ public class KermaperseetPlugin extends Plugin
 		playerInfo.stop();
 		chatCommands.stop();
 		loginMessage.stop();
+		dropHints.stop();
+		weekEndSummary.stop();
 		logoutUpdate.stop();
 		teamOverlay.stop();
 		teamHeadOverlay.stop();

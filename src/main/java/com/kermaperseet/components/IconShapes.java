@@ -47,6 +47,7 @@ public final class IconShapes
 	public static final Shape TICK = path("M5 12l5 5 9-10");
 	public static final Shape HOURGLASS = path("M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9");
 	public static final Shape USER = join(circle(12, 8, 4), path("M4 21c0-4 4-6 8-6s8 2 8 6"));
+	public static final Shape BELL = path("M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4");
 	public static final Shape GRID = join(rect(3, 3, 18, 18, 2), path("M9 3v18M15 3v18M3 9h18M3 15h18"));
 
 	private static final Map<String, Shape> NAMED = named();
@@ -96,6 +97,7 @@ public final class IconShapes
 		named.put("grid", GRID);
 		named.put("hourglass", HOURGLASS);
 		named.put("user", USER);
+		named.put("bell", BELL);
 		return Collections.unmodifiableMap(named);
 	}
 

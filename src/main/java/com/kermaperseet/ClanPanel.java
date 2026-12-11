@@ -16,6 +16,7 @@ import com.kermaperseet.components.LabelUtil;
 import com.kermaperseet.components.Notice;
 import com.kermaperseet.components.Gaps;
 import com.kermaperseet.components.Palette;
+import com.kermaperseet.components.Section;
 import com.kermaperseet.components.NavBar;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -55,6 +56,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 	private final DebugLog devLog;
 	private final BingoView bingoView;
 	private final PlayerTracker playerInfo;
+	private final SavedState saved;
 	private final NavBar topBar = new NavBar(this::showPage, () -> refresh(false, true, "button"));
 	private final Notice notice = new Notice();
 	private final Notice.Line errorLine = notice.addLine();
@@ -74,9 +76,10 @@ class ClanPanel extends PluginPanel implements PageOpener
 	private List<Runnable> liveUpdates = new ArrayList<>();
 
 	@Inject
-	ClanPanel(ClanFeed client, WidgetFactory blocks, MetricIcons icons, DebugLog devLog, PlayerTracker playerInfo)
+	ClanPanel(ClanFeed client, WidgetFactory blocks, MetricIcons icons, DebugLog devLog, PlayerTracker playerInfo, SavedState saved)
 	{
 		super(false);
+		this.saved = saved;
 		this.client = client;
 		this.blocks = blocks;
 		this.icons = icons;
@@ -347,7 +350,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 
 		liveUpdates = new ArrayList<>();
 		bingoView.clearListeners();
-		WidgetContext context = new WidgetContext(data, colours, icons, this, playerInfo.get(), devLog, bingoView, liveUpdates);
+		WidgetContext context = new WidgetContext(data, colours, icons, this, playerInfo.get(), devLog, bingoView, liveUpdates, saved);
 
 		content.removeAll();
 		for (WidgetSpec block : page.getBlocks())
@@ -355,6 +358,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 			JComponent component = blocks.render(block, context);
 			if (component != null)
 			{
+				collapsible(page, component);
 				content.add(component);
 			}
 		}
@@ -366,6 +370,23 @@ class ClanPanel extends PluginPanel implements PageOpener
 			shownPageId = page.getId();
 			scrollPane.getVerticalScrollBar().setValue(0);
 		}
+	}
+
+	private void collapsible(Page page, JComponent component)
+	{
+		if (!(component instanceof Section) || ((Section) component).getHeader() == null)
+		{
+			return;
+		}
+		Section section = (Section) component;
+		String key = page.getId() + "|" + section.getHeader().getName();
+		section.makeCollapsible(saved.contains(SavedState.COLLAPSED, key), collapsed ->
+		{
+			if (collapsed != saved.contains(SavedState.COLLAPSED, key))
+			{
+				saved.toggle(SavedState.COLLAPSED, key);
+			}
+		});
 	}
 
 	@Override

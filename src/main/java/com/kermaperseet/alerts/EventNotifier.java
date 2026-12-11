@@ -2,6 +2,7 @@ package com.kermaperseet.alerts;
 
 import com.kermaperseet.DebugLog;
 import com.kermaperseet.KermaperseetConfig;
+import com.kermaperseet.SavedState;
 import com.kermaperseet.model.ClanEvent;
 import com.kermaperseet.model.ClanFeed;
 import com.kermaperseet.model.ClanInfo;
@@ -23,19 +24,23 @@ public class EventNotifier
 {
 	private static final Duration START_WINDOW = Duration.ofMinutes(5);
 	private static final Duration FORGET_AFTER = Duration.ofHours(6);
+	private static final Duration KEEP_REMINDER = Duration.ofDays(1);
 
 	private final ClanFeed clanData;
 	private final Notifier notifier;
 	private final KermaperseetConfig config;
 	private final ScheduledExecutorService executor;
 	private final DebugLog devLog;
+	private final SavedState saved;
 
 	private final Map<String, Instant> sent = new HashMap<>();
 	private ScheduledFuture<?> task;
 
 	@Inject
-	EventNotifier(ClanFeed clanData, Notifier notifier, KermaperseetConfig config, ScheduledExecutorService executor, DebugLog devLog)
+	EventNotifier(ClanFeed clanData, Notifier notifier, KermaperseetConfig config, ScheduledExecutorService executor, DebugLog devLog,
+		SavedState saved)
 	{
+		this.saved = saved;
 		this.clanData = clanData;
 		this.notifier = notifier;
 		this.config = config;
@@ -63,11 +68,12 @@ public class EventNotifier
 
 	private void tick()
 	{
-		if (!config.notifyBefore() && !config.notifyAtStart())
+		boolean reminders = !saved.isEmpty(SavedState.REMINDERS);
+		if (!config.notifyBefore() && !config.notifyAtStart() && !reminders)
 		{
 			return;
 		}
-		if (!config.notifyClanEvents() && !config.notifySotw() && !config.notifyBotw() && !config.notifyBingo())
+		if (!config.notifyClanEvents() && !config.notifySotw() && !config.notifyBotw() && !config.notifyBingo() && !reminders)
 		{
 			return;
 		}
@@ -83,24 +89,33 @@ public class EventNotifier
 
 		Instant now = Instant.now();
 		Duration lead = Duration.ofMinutes(config.notifyMinutesBefore());
+		saved.retain(SavedState.REMINDERS, key -> keepReminder(key, now));
 		synchronized (sent)
 		{
 			sent.values().removeIf(start -> start.plus(FORGET_AFTER).isBefore(now));
 			for (ClanEvent event : data.getEvents())
 			{
 				TimedEvent timed = new TimedEvent(event, now);
-				if (event.getName() == null || timed.start == null || timed.isAllDay() || !wanted(event))
+				if (event.getName() == null || timed.start == null || timed.isAllDay())
 				{
 					continue;
 				}
+				boolean reminded = saved.contains(SavedState.REMINDERS, TimedEvent.reminderKey(event));
+				if (!reminded && !wanted(event))
+				{
+					continue;
+				}
+				// a reminder with both timings turned off still notifies at the start
+				boolean before = config.notifyBefore();
+				boolean atStart = config.notifyAtStart() || (reminded && !before);
 
 				Instant start = timed.start;
-				if (config.notifyBefore() && now.isBefore(start) && !now.isBefore(start.minus(lead)))
+				if (before && now.isBefore(start) && !now.isBefore(start.minus(lead)))
 				{
 					String when = TimeFormat.duration(Duration.between(now, start).plusSeconds(59));
 					send("before", event, start, event.getName() + " starts in " + when);
 				}
-				if (config.notifyAtStart() && !now.isBefore(start) && now.isBefore(start.plus(START_WINDOW)))
+				if (atStart && !now.isBefore(start) && now.isBefore(start.plus(START_WINDOW)))
 				{
 					send("start", event, start, event.getName() + " is starting now");
 				}
@@ -116,6 +131,14 @@ public class EventNotifier
 			devLog.log("notify: {}", message);
 			notifier.notify(message);
 		}
+	}
+
+	/** Keeps reminders until a day after their event started. */
+	static boolean keepReminder(String key, Instant now)
+	{
+		int split = key.lastIndexOf('|');
+		Instant start = split < 0 ? null : TimeFormat.parse(key.substring(split + 1));
+		return start != null && start.plus(KEEP_REMINDER).isAfter(now);
 	}
 
 	private boolean wanted(ClanEvent event)

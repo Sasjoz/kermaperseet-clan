@@ -25,8 +25,12 @@ final class Messages
 	private static final String SEPARATOR = ", ";
 	private static final Map<String, String> DEFAULTS = Map.of(
 		"login", "Kermaperseet | SOTW: {skill} | BOTW: {boss} | {timeLeft} left",
-		"cmd_sotw", "{skill} | {timeLeft} left | You: {you}",
-		"cmd_botw", "{boss} | {timeLeft} left | You: {you}");
+		"cmd_sotw", "{skill} | {timeLeft} left | {who}: {you} | 1st: {leader}",
+		"cmd_botw", "{boss} | {timeLeft} left | {who}: {you} | 1st: {leader}",
+		"cmd_next", "Next: {event} | {when}",
+		"cmd_bingo", "{who}: {team} | {place}, {points} | {tiles} tiles done",
+		"week_end", "{competition} has ended | {top} | {who}: {you}",
+		"bingo_drop", "Bingo: {item} counts for {tiles}");
 
 	private Messages()
 	{

@@ -1,5 +1,6 @@
 package com.kermaperseet.widgets;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -7,6 +8,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Locale;
 
 public final class TimeFormat
@@ -74,6 +76,19 @@ public final class TimeFormat
 	public static Instant startOfDay(LocalDate day)
 	{
 		return day.atStartOfDay(zone()).toInstant();
+	}
+
+	/**
+	 * Start of the week that is weeksAhead weeks from the one holding now,
+	 * at midnight on firstDay in the shown time zone.
+	 */
+	public static Instant weekStart(Instant now, int weeksAhead, DayOfWeek firstDay)
+	{
+		ZoneId zone = zone();
+		LocalDate start = now.atZone(zone).toLocalDate()
+			.with(TemporalAdjusters.previousOrSame(firstDay))
+			.plusWeeks(weeksAhead);
+		return start.atStartOfDay(zone).toInstant();
 	}
 
 	public static String range(Instant start, Instant end)

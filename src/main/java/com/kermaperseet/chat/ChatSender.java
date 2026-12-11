@@ -12,7 +12,7 @@ import net.runelite.client.chat.ChatMessageManager;
 import net.runelite.client.config.ChatColorConfig;
 
 @Singleton
-class ChatSender
+public class ChatSender
 {
 	private final Client client;
 	private final ClientThread clientThread;
@@ -28,7 +28,7 @@ class ChatSender
 		this.chatMessageManager = chatMessageManager;
 	}
 
-	void send(String template, Map<String, List<String>> values)
+	public void send(String template, Map<String, List<String>> values)
 	{
 		clientThread.invoke(() -> chatMessageManager.queue(Messages.message(template, values, highlight())));
 	}
