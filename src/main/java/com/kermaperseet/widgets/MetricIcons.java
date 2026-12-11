@@ -1,10 +1,12 @@
 package com.kermaperseet.widgets;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
@@ -43,6 +45,16 @@ public class MetricIcons
 
 	public JLabel metric(String metric, int size)
 	{
+		return metric(metric, size, null);
+	}
+
+	/**
+	 * Icon for a skill or Wise Old Man metric. Shows fallback when there is no
+	 * icon for the metric, or leaves the label empty when fallback is null.
+	 */
+	public JLabel metric(String metric, int size, Icon fallback)
+	{
+		metric = normalize(metric);
 		Skill skill = skill(metric);
 		if (skill != null)
 		{
@@ -52,7 +64,23 @@ public class MetricIcons
 		}
 		// plain metric names only, no paths
 		boolean plain = metric != null && METRIC_NAME.matcher(metric).matches();
-		return images.icon(plain ? ICON_BASE + metric + ".png" : null, size);
+		return images.icon(plain ? ICON_BASE + metric + ".png" : null, size, fallback);
+	}
+
+	/**
+	 * Turns names like "Corporeal Beast" or "Vet'ion" into Wise Old Man
+	 * metric names ("corporeal_beast", "vetion"). Returns null for blank input.
+	 */
+	static String normalize(String metric)
+	{
+		if (metric == null)
+		{
+			return null;
+		}
+		String name = metric.trim().toLowerCase(Locale.ENGLISH)
+			.replace("'", "")
+			.replaceAll("[\\s-]+", "_");
+		return name.isEmpty() ? null : name;
 	}
 
 	public JLabel item(int itemId, int size)

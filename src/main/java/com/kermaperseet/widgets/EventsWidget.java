@@ -101,9 +101,10 @@ class EventsWidget implements WidgetRenderer
 		ClanEvent event = timed.event;
 		Palette colours = context.getColours();
 		boolean bingo = TimedEvent.kind(event).equals("bingo");
+		ShapeIcon glyph = new ShapeIcon(bingo ? IconShapes.GRID : IconShapes.CALENDAR, colours.getMuted(), GLYPH_SIZE);
 		JComponent icon = event.getMetric() == null || event.getMetric().isEmpty()
-			? new JLabel(new ShapeIcon(bingo ? IconShapes.GRID : IconShapes.CALENDAR, colours.getMuted(), GLYPH_SIZE))
-			: context.metricIcon(event.getMetric(), EntryRow.ICON_SIZE);
+			? new JLabel(glyph)
+			: context.metricIcon(event.getMetric(), EntryRow.ICON_SIZE, glyph);
 
 		EntryRow row = new EntryRow(icon, event.getName(), colours.resolve(event.getColour(), colours.getValue()), ROW_WIDTH);
 		row.addCaption(TimedEvent.caption(event), colours);
