@@ -104,4 +104,15 @@ public class ChatCommandsTest
 		String game = Messages.message("Next: {event}", Map.of("event", List.of("Zalcano <3")), java.awt.Color.RED).getRuneLiteFormattedMessage();
 		assertTrue(game, game.contains("Zalcano <lt>3") && !game.contains("<lt>lt"));
 	}
+
+	@Test
+	public void nextSkipsCompetitions()
+	{
+		ClanEvent botw = event("Theatre of Blood", "2025-12-10T11:00:00Z", "2025-12-12T11:00:00Z");
+		botw.setKind("boss");
+		ClanEvent later = event("Zalcano - Event", "2025-12-11T18:00:00Z", null);
+		later.setKind("event");
+		TimedEvent next = ChatCommands.nextEvent(List.of(botw, later), NOW);
+		assertEquals("Zalcano - Event", next.event.getName());
+	}
 }
