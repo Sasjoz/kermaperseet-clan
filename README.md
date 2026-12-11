@@ -13,12 +13,27 @@ The plugin only works for members of the Kermaperseet clan. Until you log in on 
 - Notifications before and when events start, with a toggle per event type, and a reminder bell per event
 - Click a section's title to collapse or expand it
 - Links to the clan Discord and Wise Old Man
-- `!sotw`, `!botw`, `!next` and `!bingo` chat commands. Like `!kc`, the command's chat line is replaced by the answer, so everyone with the plugin sees it. Clanmates' commands in clan chat are answered too. Players without the plugin just see the command
+- `!sotw`, `!botw`, `!next` and `!bingo` chat commands (see below)
 - Optional login message with this week's challenges
 - A one-time summary in chat when Skill or Boss of the Week ends
 - Bingo drop hints: a chat message when a drop counts for one of your team's unfinished tiles
 - Bingo boards, team standings and tile details
 - Bingo team dots in chat and above heads, plus a team/UTC time overlay for screenshot proof
+
+## Chat commands
+
+Like `!kc`, the plugin replaces the command's chat line with the answer, so everyone with the plugin sees it. Players without the plugin just see the command. Your own commands work in any chat. Clanmates' commands are answered in clan chat (setting **Answer clanmates' commands**).
+
+| Command | Shows |
+| --- | --- |
+| `!sotw` | Skill of the Week, time left, the asker's place and the leader |
+| `!botw` | Boss of the Week, time left, the asker's place and the leader |
+| `!next` | The clan event that's on now, or the next one and when it starts. Skips SOTW, BOTW and bingo |
+| `!bingo` | The asker's bingo team, its place, points and tiles done |
+
+Example: `!sotw` turns into `Construction | 2d 0h left | You: 2nd, 20 xp | 1st: britsi (12.3M xp)`.
+
+Each player's plugin works the answer out from its own copy of the clan data. Nothing is sent to any server. The `!sotw` and `!botw` wording can be changed on the sheet's Settings tab (`sotwCommand`, `botwCommand`; see `apps-script/SETUP.md`).
 
 ## Settings
 
