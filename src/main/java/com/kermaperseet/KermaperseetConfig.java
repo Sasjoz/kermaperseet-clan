@@ -37,7 +37,7 @@ public interface KermaperseetConfig extends Config
 	@ConfigItem(
 		keyName = "answerClanCommands",
 		name = "Answer clanmates' commands",
-		description = "When a clanmate types !sotw, !botw, !next or !bingo in clan chat, show their answer in your chat. Only you see it",
+		description = "When a clanmate types !sotw, !botw, !next or !bingo in clan chat, replace their message with the answer, like !kc. Only changes what you see",
 		position = 2
 	)
 	default boolean answerClanCommands()

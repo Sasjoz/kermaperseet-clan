@@ -13,7 +13,7 @@ The plugin only works for members of the Kermaperseet clan. Until you log in on 
 - Notifications before and when events start, with a toggle per event type, and a reminder bell per event
 - Click a section's title to collapse or expand it
 - Links to the clan Discord and Wise Old Man
-- `!sotw`, `!botw`, `!next` and `!bingo` chat commands. Clanmates' commands in clan chat are answered too. Only you see the reply
+- `!sotw`, `!botw`, `!next` and `!bingo` chat commands. Like `!kc`, the command's chat line is replaced by the answer, so everyone with the plugin sees it. Clanmates' commands in clan chat are answered too. Players without the plugin just see the command
 - Optional login message with this week's challenges
 - A one-time summary in chat when Skill or Boss of the Week ends
 - Bingo drop hints: a chat message when a drop counts for one of your team's unfinished tiles

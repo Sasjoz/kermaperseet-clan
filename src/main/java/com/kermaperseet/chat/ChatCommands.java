@@ -23,14 +23,20 @@ import java.util.Map;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.ChatMessageType;
+import net.runelite.api.Client;
+import net.runelite.api.MessageNode;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.chat.ChatCommandManager;
 import net.runelite.client.util.Text;
 
 /**
- * Answers !sotw, !botw, !next and !bingo. The answer is only shown in this
- * player's own chat: nothing is typed or sent to the game or any server.
- * Clanmates' commands in clan chat are answered too, if turned on.
+ * Answers !sotw, !botw, !next and !bingo the way RuneLite's !kc does: the
+ * chat line with the command is replaced, on this client only, by the answer.
+ * Every clanmate with the plugin sees the answer in place of the command,
+ * worked out from their own copy of the clan data. Nothing is typed or sent
+ * to the game or any server. Clanmates' commands in clan chat are answered
+ * too, if turned on.
  */
 @Singleton
 public class ChatCommands
@@ -39,21 +45,22 @@ public class ChatCommands
 	private static final String BOTW = "!botw";
 	private static final String NEXT = "!next";
 	private static final String BINGO = "!bingo";
-	// stops one clanmate spamming a command from flooding everyone's chat
-	private static final Duration CLAN_COOLDOWN = Duration.ofSeconds(10);
 
+	private final Client client;
+	private final ClientThread clientThread;
 	private final ChatCommandManager chatCommandManager;
 	private final ChatSender chatSender;
 	private final ClanFeed clanData;
 	private final PlayerTracker playerInfo;
 	private final KermaperseetConfig config;
 	private final DebugLog devLog;
-	private final Map<String, Instant> lastClanAnswer = new HashMap<>();
 
 	@Inject
-	ChatCommands(ChatCommandManager chatCommandManager, ChatSender chatSender, ClanFeed clanData,
+	ChatCommands(Client client, ClientThread clientThread, ChatCommandManager chatCommandManager, ChatSender chatSender, ClanFeed clanData,
 		PlayerTracker playerInfo, KermaperseetConfig config, DebugLog devLog)
 	{
+		this.client = client;
+		this.clientThread = clientThread;
 		this.chatCommandManager = chatCommandManager;
 		this.chatSender = chatSender;
 		this.clanData = clanData;
@@ -64,8 +71,8 @@ public class ChatCommands
 
 	public void start()
 	{
-		chatCommandManager.registerCommand(SOTW, (chat, text) -> reply(chat, SOTW, (data, asker) -> competition(data, asker, "skill", "cmd_sotw")));
-		chatCommandManager.registerCommand(BOTW, (chat, text) -> reply(chat, BOTW, (data, asker) -> competition(data, asker, "boss", "cmd_botw")));
+		chatCommandManager.registerCommand(SOTW, (chat, text) -> reply(chat, SOTW, (data, asker, out) -> competition(data, asker, out, "skill", "cmd_sotw")));
+		chatCommandManager.registerCommand(BOTW, (chat, text) -> reply(chat, BOTW, (data, asker, out) -> competition(data, asker, out, "boss", "cmd_botw")));
 		chatCommandManager.registerCommand(NEXT, (chat, text) -> reply(chat, NEXT, this::next));
 		chatCommandManager.registerCommand(BINGO, (chat, text) -> reply(chat, BINGO, this::bingo));
 	}
@@ -76,10 +83,6 @@ public class ChatCommands
 		chatCommandManager.unregisterCommand(BOTW);
 		chatCommandManager.unregisterCommand(NEXT);
 		chatCommandManager.unregisterCommand(BINGO);
-		synchronized (lastClanAnswer)
-		{
-			lastClanAnswer.clear();
-		}
 	}
 
 	/** Who asked: "You" for this player, otherwise the clanmate's name. */
@@ -107,7 +110,13 @@ public class ChatCommands
 
 	private interface Answer
 	{
-		void give(ClanInfo data, Asker asker);
+		void give(ClanInfo data, Asker asker, Out out);
+	}
+
+	/** Where an answer goes: into the command's own chat line. */
+	private interface Out
+	{
+		void send(String template, Map<String, List<String>> values);
 	}
 
 	private void reply(ChatMessage chat, String command, Answer answer)
@@ -124,7 +133,7 @@ public class ChatCommands
 		{
 			asker = new Asker(player.getName(), true);
 		}
-		else if (chat.getType() == ChatMessageType.CLAN_CHAT && config.answerClanCommands() && !sender.isEmpty() && !coolingDown(command))
+		else if (chat.getType() == ChatMessageType.CLAN_CHAT && config.answerClanCommands() && !sender.isEmpty())
 		{
 			asker = new Asker(sender, false);
 		}
@@ -134,6 +143,7 @@ public class ChatCommands
 		}
 
 		devLog.log("command: {} typed by {}", command, own ? "you" : "a clanmate");
+		MessageNode line = chat.getMessageNode();
 		clanData.recent("command", data ->
 		{
 			if (data == null)
@@ -141,43 +151,40 @@ public class ChatCommands
 				devLog.log("command: no clan data");
 				if (asker.self)
 				{
-					send("The clan data couldn't be loaded. Try again in a few minutes.", Map.of());
+					chatSender.send("The clan data couldn't be loaded. Try again in a few minutes.", Map.of());
 				}
 				return;
 			}
-			answer.give(data, asker);
+			answer.give(data, asker, (template, values) -> replace(line, template, values));
 		});
 	}
 
-	private boolean coolingDown(String command)
+	/** Shows the answer in place of the command, like RuneLite's !kc. */
+	private void replace(MessageNode line, String template, Map<String, List<String>> values)
 	{
-		Instant now = Instant.now();
-		synchronized (lastClanAnswer)
+		devLog.log("command: {}", Messages.plain(template, values));
+		String text = Messages.chatLine(template, values);
+		clientThread.invoke(() ->
 		{
-			Instant last = lastClanAnswer.get(command);
-			if (last != null && now.isBefore(last.plus(CLAN_COOLDOWN)))
-			{
-				return true;
-			}
-			lastClanAnswer.put(command, now);
-			return false;
-		}
+			line.setRuneLiteFormatMessage(text);
+			client.refreshChat();
+		});
 	}
 
-	private void competition(ClanInfo data, Asker asker, String type, String key)
+	private void competition(ClanInfo data, Asker asker, Out out, String type, String key)
 	{
 		Competition competition = data.getCompetitions() == null ? null : data.getCompetitions().current(type);
 		Competition next = competition != null || data.getCompetitions() == null ? null : data.getCompetitions().upcoming(type);
 		Instant start = next == null ? null : TimeFormat.parse(next.getStartsAt());
 		if (start != null)
 		{
-			send(next.getName() + " starts in " + TimeFormat.duration(Duration.between(Instant.now(), start)) + ".", Map.of());
+			out.send(next.getName() + " starts in " + TimeFormat.duration(Duration.between(Instant.now(), start)) + ".", Map.of());
 			return;
 		}
 		if (competition == null)
 		{
 			devLog.log("command: no current {} challenge", type);
-			send("There's no " + ("boss".equals(type) ? "Boss" : "Skill") + " of the Week right now.", Map.of());
+			out.send("There's no " + ("boss".equals(type) ? "Boss" : "Skill") + " of the Week right now.", Map.of());
 			return;
 		}
 
@@ -186,22 +193,22 @@ public class ChatCommands
 		values.put("who", Messages.one(asker.who()));
 		String leader = Ranks.leader(competition);
 		values.put("leader", Messages.one(leader == null ? "nobody yet" : leader));
-		send(Messages.template(data, key), values);
+		out.send(Messages.template(data, key), values);
 	}
 
-	private void next(ClanInfo data, Asker asker)
+	private void next(ClanInfo data, Asker asker, Out out)
 	{
 		TimedEvent next = nextEvent(data.getEvents(), Instant.now());
 		if (next == null)
 		{
-			send("There are no clan events planned right now.", Map.of());
+			out.send("There are no clan events planned right now.", Map.of());
 			return;
 		}
 
 		Map<String, List<String>> values = new HashMap<>();
 		values.put("event", Messages.one(next.event.getName()));
 		values.put("when", Messages.one(whenText(next, Instant.now())));
-		send(Messages.template(data, "cmd_next"), values);
+		out.send(Messages.template(data, "cmd_next"), values);
 	}
 
 	static TimedEvent nextEvent(List<ClanEvent> events, Instant now)
@@ -223,19 +230,19 @@ public class ChatCommands
 		return "starts in " + TimeFormat.duration(Duration.between(now, event.start)) + " (" + TimeFormat.date(event.start, !event.isAllDay()) + ")";
 	}
 
-	private void bingo(ClanInfo data, Asker asker)
+	private void bingo(ClanInfo data, Asker asker, Out out)
 	{
 		Bingo bingo = data.getBingo();
 		if (bingo == null || bingo.getState() == null || bingo.getTeams() == null || bingo.getTeams().isEmpty())
 		{
-			send("There's no clan bingo right now.", Map.of());
+			out.send("There's no clan bingo right now.", Map.of());
 			return;
 		}
 
 		Bingo.Team team = bingo.teamWithMember(asker::is);
 		if (team == null)
 		{
-			send(asker.self ? "You're not on a bingo team." : asker.name + " isn't on a bingo team.", Map.of());
+			out.send(asker.self ? "You're not on a bingo team." : asker.name + " isn't on a bingo team.", Map.of());
 			return;
 		}
 
@@ -245,7 +252,7 @@ public class ChatCommands
 		values.put("place", Messages.one(team.getRank() > 0 ? LabelUtil.ordinal(team.getRank()) : "unranked"));
 		values.put("points", Messages.one(LabelUtil.decimal(team.getPoints()) + " pts"));
 		values.put("tiles", Messages.one(team.getTilesDone() + "/" + bingo.getTiles().size()));
-		send(Messages.template(data, "cmd_bingo"), values);
+		out.send(Messages.template(data, "cmd_bingo"), values);
 	}
 
 	private static void placeAndScore(Map<String, List<String>> values, Placing mine, String type)
@@ -263,11 +270,5 @@ public class ChatCommands
 		values.put("place", Messages.one(place));
 		values.put("gain", Messages.one(score));
 		values.put("you", Messages.one(place + ", " + score));
-	}
-
-	private void send(String template, Map<String, List<String>> values)
-	{
-		devLog.log("command: {}", Messages.plain(template, values));
-		chatSender.send(template, values);
 	}
 }
