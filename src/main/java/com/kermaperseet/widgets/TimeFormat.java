@@ -15,6 +15,8 @@ public final class TimeFormat
 {
 	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
+	private static final DateTimeFormatter WEEKDAY = DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH);
+	private static final DateTimeFormatter DAY_MONTH = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
 	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("EEE d MMM uuuu, HH:mm 'UTC'", Locale.ENGLISH)
 		.withZone(ZoneOffset.UTC);
 	private static final Duration ENDING_SOON = Duration.ofHours(24);
@@ -89,6 +91,28 @@ public final class TimeFormat
 			.with(TemporalAdjusters.previousOrSame(firstDay))
 			.plusWeeks(weeksAhead);
 		return start.atStartOfDay(zone).toInstant();
+	}
+
+	/** "7–13 Dec", or "29 Dec – 4 Jan" across months. */
+	public static String shortRange(Instant start, Instant end)
+	{
+		ZoneId zone = zone();
+		LocalDate first = start.atZone(zone).toLocalDate();
+		LocalDate last = end.atZone(zone).toLocalDate();
+		if (first.getMonth() == last.getMonth() && first.getYear() == last.getYear())
+		{
+			return first.getDayOfMonth() + "–" + DAY_MONTH.format(last);
+		}
+		return DAY_MONTH.format(first) + " – " + DAY_MONTH.format(last);
+	}
+
+	/** "Today 18:00", "Tomorrow 18:00" or "Sun 18:00"; for dates within the week. */
+	public static String weekdayTime(Instant instant, boolean withTime)
+	{
+		LocalDate day = instant.atZone(zone()).toLocalDate();
+		LocalDate today = LocalDate.now(zone());
+		String name = day.equals(today) ? "Today" : day.equals(today.plusDays(1)) ? "Tomorrow" : WEEKDAY.format(day);
+		return withTime ? name + " " + time(instant) : name;
 	}
 
 	public static String range(Instant start, Instant end)

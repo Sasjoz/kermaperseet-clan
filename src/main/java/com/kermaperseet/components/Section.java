@@ -1,6 +1,7 @@
 package com.kermaperseet.components;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -38,7 +39,7 @@ public class Section extends JPanel
 	 * Lets the title hide and show the content. onChange gets the new state.
 	 * Sections without a title can't be collapsed.
 	 */
-	public void makeCollapsible(boolean startCollapsed, Consumer<Boolean> onChange)
+	public void makeCollapsible(boolean startCollapsed, Color arrow, Consumer<Boolean> onChange)
 	{
 		if (header == null)
 		{
@@ -46,7 +47,7 @@ public class Section extends JPanel
 		}
 		collapsed = startCollapsed;
 		content.setVisible(!collapsed);
-		header.makeCollapsible(collapsed, () ->
+		header.makeCollapsible(collapsed, arrow, () ->
 		{
 			collapsed = !collapsed;
 			content.setVisible(!collapsed);

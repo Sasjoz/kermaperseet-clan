@@ -17,6 +17,8 @@ public class EntryRow extends Card
 
 	private final JPanel lines = new JPanel(new DynamicGridLayout(0, 1, 0, 1));
 	private final int textWidth;
+	private final int fullWidth;
+	private JPanel bottom;
 
 	public EntryRow(JComponent icon, String name, Color nameColour, int width)
 	{
@@ -29,6 +31,7 @@ public class EntryRow extends Card
 		super(new BorderLayout(0, Gaps.ITEM_GAP), false);
 		setBorder(new EmptyBorder(Gaps.ITEM_GAP, Gaps.ITEM_GAP, Gaps.ITEM_GAP, Gaps.ITEM_GAP));
 		int asideWidth = aside == null ? 0 : aside.getPreferredSize().width + Gaps.ITEM_GAP;
+		fullWidth = width - 2 * Gaps.ITEM_GAP - Gaps.PADDING;
 		textWidth = width - 2 * Gaps.ITEM_GAP - ICON_SLOT - Gaps.PADDING - asideWidth;
 
 		JPanel slot = new JPanel(new GridBagLayout());
@@ -71,8 +74,31 @@ public class EntryRow extends Card
 		lines.add(line);
 	}
 
+	/** Width a line added with addFooter can use: the whole row. */
+	public int getFullWidth()
+	{
+		return fullWidth;
+	}
+
+	/** A line under the icon and name, as wide as the row, above any bar. */
+	public void addFooter(JComponent line)
+	{
+		bottom().add(line);
+	}
+
 	public void setBar(JComponent bar)
 	{
-		add(bar, BorderLayout.SOUTH);
+		bottom().add(bar);
+	}
+
+	private JPanel bottom()
+	{
+		if (bottom == null)
+		{
+			bottom = new JPanel(new DynamicGridLayout(0, 1, 0, Gaps.ITEM_GAP));
+			bottom.setOpaque(false);
+			add(bottom, BorderLayout.SOUTH);
+		}
+		return bottom;
 	}
 }

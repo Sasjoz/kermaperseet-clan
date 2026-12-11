@@ -380,7 +380,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 		}
 		Section section = (Section) component;
 		String key = page.getId() + "|" + section.getHeader().getName();
-		section.makeCollapsible(saved.contains(SavedState.COLLAPSED, key), collapsed ->
+		section.makeCollapsible(saved.contains(SavedState.COLLAPSED, key), Palette.from(data.getTheme()).getMuted(), collapsed ->
 		{
 			if (collapsed != saved.contains(SavedState.COLLAPSED, key))
 			{

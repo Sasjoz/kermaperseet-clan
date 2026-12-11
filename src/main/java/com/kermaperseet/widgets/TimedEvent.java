@@ -73,6 +73,22 @@ public class TimedEvent
 		return kind.equals("skill") || kind.equals("boss");
 	}
 
+	/** Short type name for tight rows: SOTW, BOTW, Bingo or Event. */
+	public static String shortCaption(ClanEvent event)
+	{
+		switch (kind(event))
+		{
+			case "skill":
+				return "SOTW";
+			case "boss":
+				return "BOTW";
+			case "bingo":
+				return "Bingo";
+			default:
+				return "Event";
+		}
+	}
+
 	public static String caption(ClanEvent event)
 	{
 		switch (kind(event))

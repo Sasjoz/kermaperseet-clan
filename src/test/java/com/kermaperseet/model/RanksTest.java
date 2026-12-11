@@ -22,29 +22,30 @@ public class RanksTest
 	}
 
 	@Test
-	public void emptyBoardHasNoLine()
+	public void emptyBoardHasNoText()
 	{
-		assertNull(Ranks.line(boss(), n -> true));
+		assertNull(Ranks.brief(boss(), n -> true));
 		assertNull(Ranks.leader(boss()));
 	}
 
 	@Test
-	public void leaderOnlyWhenPlayerNotOnBoard()
+	public void leaderWhenPlayerNotOnBoard()
 	{
-		assertEquals("1st: Alice (50 kills)", Ranks.line(boss("Alice", 50, "Bob", 20), "Carol"::equals));
-		assertEquals("1st: Alice (50 kills)", Ranks.line(boss("Alice", 50), null));
+		assertEquals("1st Alice · 50 kills", Ranks.brief(boss("Alice", 50, "Bob", 20), "Carol"::equals));
+		assertEquals("1st Alice · 50 kills", Ranks.brief(boss("Alice", 50), null));
 	}
 
 	@Test
-	public void showsPlaceAndLeader()
+	public void gainAndLeader()
 	{
-		assertEquals("You: 2nd, 20 kills · 1st: Alice (50 kills)", Ranks.line(boss("Alice", 50, "Bob", 20), "Bob"::equals));
+		assertEquals("20 kills · 1st Alice 50", Ranks.brief(boss("Alice", 50, "Bob", 20), "Bob"::equals));
 	}
 
 	@Test
-	public void leaderSeesOnlyOwnPlace()
+	public void leaderSeesTheGap()
 	{
-		assertEquals("You: 1st, 50 kills", Ranks.line(boss("Alice", 50, "Bob", 20), "Alice"::equals));
+		assertEquals("Leading by 30 kills", Ranks.brief(boss("Alice", 50, "Bob", 20), "Alice"::equals));
+		assertEquals("Leading", Ranks.brief(boss("Alice", 1), "Alice"::equals));
 		assertEquals("1st, 1 kill", Ranks.place(boss("Alice", 1), "Alice"::equals));
 	}
 }

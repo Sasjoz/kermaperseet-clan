@@ -3,6 +3,7 @@ package com.kermaperseet.widgets;
 import com.kermaperseet.model.WidgetSpec;
 import com.kermaperseet.model.ClanEvent;
 import com.kermaperseet.model.Competition;
+import com.kermaperseet.model.Placing;
 import com.kermaperseet.model.Ranks;
 import com.kermaperseet.components.EntryRow;
 import com.kermaperseet.components.ShapeIcon;
@@ -13,6 +14,7 @@ import com.kermaperseet.components.Section;
 import com.kermaperseet.components.SectionHeader;
 import com.kermaperseet.components.Gaps;
 import com.kermaperseet.components.Palette;
+import com.kermaperseet.components.RankBadge;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,9 +22,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
 import net.runelite.client.ui.FontManager;
 
 class EventsWidget implements WidgetRenderer
@@ -110,21 +115,42 @@ class EventsWidget implements WidgetRenderer
 		boolean upcoming = timed.start != null && !timed.isAllDay() && Instant.now().isBefore(timed.start);
 		JComponent bell = upcoming && block.booleanSetting("reminders", true) ? context.reminderBell(event) : null;
 
+		Competition competition = timed.running && block.booleanSetting("ranks", true) ? context.competitionFor(event) : null;
+		Predicate<String> isPlayer = context.getPlayer().isLoggedIn() ? context.getPlayer()::isNamed : null;
+		Placing mine = competition == null || isPlayer == null ? null : Placing.find(Placing.board(competition), isPlayer);
 		EntryRow row = new EntryRow(icon, event.getName(), colours.resolve(event.getColour(), colours.getValue()), ROW_WIDTH, bell);
-		row.addCaption(TimedEvent.caption(event), colours);
-		if (showTime && !timed.running)
+		// the week view knows the week, so the day name is enough and fits on the caption line
+		boolean compact = "week".equals(block.getType());
+		String caption = compact ? TimedEvent.shortCaption(event) : TimedEvent.caption(event);
+		if (compact && showTime && !timed.running && timed.start != null)
 		{
-			row.addLine(context.liveLabel(timed::timeText, colours.getMuted(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
+			Instant start = timed.start;
+			boolean withTime = !timed.isAllDay();
+			row.addLine(context.liveLabel(() -> caption + " · " + TimeFormat.weekdayTime(start, withTime),
+				colours.getMuted(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
 		}
-		if (timed.running && block.booleanSetting("ranks", true))
+		else
 		{
-			Competition competition = context.competitionFor(event);
-			String ranks = competition == null ? null
-				: Ranks.line(competition, context.getPlayer().isLoggedIn() ? context.getPlayer()::isNamed : null);
-			if (ranks != null)
+			row.addCaption(caption, colours);
+			if (showTime && !timed.running)
 			{
-				row.addLine(LabelUtil.label(ranks, colours.getValue(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
+				row.addLine(context.liveLabel(timed::timeText, colours.getMuted(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
 			}
+		}
+		String ranks = competition == null ? null : Ranks.brief(competition, isPlayer);
+		if (ranks != null)
+		{
+			JPanel line = new JPanel(new BorderLayout(Gaps.ITEM_GAP, 0));
+			line.setOpaque(false);
+			int textWidth = row.getFullWidth();
+			if (mine != null)
+			{
+				JComponent badge = RankBadge.of(mine.getPlace(), mine.getPlace() <= RankBadge.medalPlaces(), colours);
+				line.add(badge, BorderLayout.WEST);
+				textWidth -= badge.getPreferredSize().width + Gaps.ITEM_GAP;
+			}
+			line.add(LabelUtil.label(ranks, colours.getValue(), FontManager.getRunescapeSmallFont(), textWidth, false), BorderLayout.CENTER);
+			row.addFooter(line);
 		}
 
 		if (timed.running || bingo)

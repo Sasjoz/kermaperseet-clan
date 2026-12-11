@@ -21,12 +21,13 @@ import net.runelite.client.ui.FontManager;
 public class SectionHeader extends JPanel
 {
 	private static final int LINE_GAP = 4;
-	private static final int CHEVRON_SIZE = 10;
+	private static final int CHEVRON_SIZE = 8;
 
 	private final JLabel title = new JLabel();
 	private final String name;
 	private String text;
 	private JLabel chevron;
+	private Color chevronColour;
 	private final int width;
 	private final boolean centred;
 	private JLabel asideLabel;
@@ -68,8 +69,9 @@ public class SectionHeader extends JPanel
 	/**
 	 * Adds an arrow and makes the header clickable; onToggle runs on each click.
 	 */
-	void makeCollapsible(boolean collapsed, Runnable onToggle)
+	void makeCollapsible(boolean collapsed, Color colour, Runnable onToggle)
 	{
+		chevronColour = colour;
 		chevron = new JLabel();
 		add(chevron, BorderLayout.WEST);
 		showCollapsed(collapsed);
@@ -94,8 +96,7 @@ public class SectionHeader extends JPanel
 		{
 			return;
 		}
-		Color colour = line != null ? line : title.getForeground();
-		chevron.setIcon(new ShapeIcon(collapsed ? IconShapes.CHEVRON_RIGHT : IconShapes.CHEVRON, colour, CHEVRON_SIZE));
+		chevron.setIcon(new ShapeIcon(collapsed ? IconShapes.CHEVRON_RIGHT : IconShapes.CHEVRON, chevronColour, CHEVRON_SIZE));
 		String tip = collapsed ? "Show" : "Hide";
 		setToolTipText(tip);
 		getAccessibleContext().setAccessibleName(tip + " " + name);
