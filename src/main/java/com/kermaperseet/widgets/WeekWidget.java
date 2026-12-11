@@ -17,11 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import javax.swing.BorderFactory;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import net.runelite.client.ui.DynamicGridLayout;
 import net.runelite.client.ui.FontManager;
 
 /**
@@ -35,7 +31,6 @@ import net.runelite.client.ui.FontManager;
 class WeekWidget implements WidgetRenderer
 {
 	private static final int DEFAULT_LIMIT = 8;
-	private static final int GROUP_GAP = 3;
 	private static final int ROW_WIDTH = LabelUtil.CONTENT_WIDTH - 2 * Gaps.PADDING;
 
 	@Override
@@ -76,14 +71,20 @@ class WeekWidget implements WidgetRenderer
 			return new Section(header, listCard(shown, block, context));
 		}
 
-		// both kinds: give each its own labelled card so they are easy to tell apart
-		JPanel groups = new JPanel(new DynamicGridLayout(0, 1, 0, GROUP_GAP));
-		groups.setOpaque(false);
-		groups.add(groupLabel("Competitions", colours));
-		groups.add(listCard(competitions, block, context));
-		groups.add(groupLabel("Events", colours));
-		groups.add(listCard(others, block, context));
-		return new Section(header, groups);
+		// both kinds in one card, each under its own small label
+		ListCard card = new ListCard(colours);
+		addGroup(card, "Competitions", competitions, block, context);
+		addGroup(card, "Events", others, block, context);
+		return new Section(header, card);
+	}
+
+	private static void addGroup(ListCard card, String name, List<TimedEvent> events, WidgetSpec block, WidgetContext context)
+	{
+		card.addHeading(LabelUtil.label(name, context.getColours().getMuted(), FontManager.getRunescapeSmallFont(), ROW_WIDTH, false));
+		for (TimedEvent event : events)
+		{
+			card.addEntry(EventsWidget.entry(event, true, block, context));
+		}
 	}
 
 	private static ListCard listCard(List<TimedEvent> events, WidgetSpec block, WidgetContext context)
@@ -94,13 +95,6 @@ class WeekWidget implements WidgetRenderer
 			card.addEntry(EventsWidget.entry(event, true, block, context));
 		}
 		return card;
-	}
-
-	private static JComponent groupLabel(String text, Palette colours)
-	{
-		JLabel label = LabelUtil.label(text, colours.getMuted(), FontManager.getRunescapeSmallFont(), LabelUtil.CONTENT_WIDTH, false);
-		label.setBorder(BorderFactory.createEmptyBorder(GROUP_GAP, 2, 0, 0));
-		return label;
 	}
 
 	static List<TimedEvent> pick(List<ClanEvent> events, Set<String> kinds, boolean next, Instant now, Instant from, Instant to)
