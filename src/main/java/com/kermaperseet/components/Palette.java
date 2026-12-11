@@ -16,6 +16,10 @@ public class Palette
 	private static final Color CLAN_PURPLE = new Color(0xA855F7);
 	public static final Color DONE = new Color(0x4CAF50);
 	public static final Color IN_PROGRESS = ENDING_SOON;
+	public static final Color KIND_SKILL = new Color(0x66BB6A);
+	public static final Color KIND_BOSS = new Color(0xEF5350);
+	public static final Color KIND_EVENT = new Color(0x42A5F5);
+	public static final Color KIND_BINGO = new Color(0xBA68C8);
 
 	Color header;
 	Color accent;
