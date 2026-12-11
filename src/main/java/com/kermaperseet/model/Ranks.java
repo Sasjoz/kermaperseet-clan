@@ -31,25 +31,31 @@ public final class Ranks
 	}
 
 	/**
-	 * One line for a list row: your place and the leader, e.g.
-	 * "You: 5th, 1.2k xp · 1st: Name (3.4k xp)". Null when nobody has gained.
+	 * Short line for a row that already shows the player's place as a badge:
+	 * "1 kill · 1st Jhonnywo 34", "Leading by 14 kills", or
+	 * "1st Jhonnywo · 34 kills" when the player isn't on the board.
+	 * Null when nobody has gained.
 	 */
-	public static String line(Competition competition, Predicate<String> isPlayer)
+	public static String brief(Competition competition, Predicate<String> isPlayer)
 	{
 		List<Placing> board = Placing.board(competition);
 		if (board.isEmpty())
 		{
 			return null;
 		}
+		String type = competition.getType();
 		Placing first = board.get(0);
 		Placing mine = isPlayer == null ? null : Placing.find(board, isPlayer);
-		String leader = "1st: " + first.getName() + " (" + amount(first.getGained(), competition.getType()) + ")";
 		if (mine == null)
 		{
-			return leader;
+			return "1st " + first.getName() + " · " + amount(first.getGained(), type);
 		}
-		String you = "You: " + LabelUtil.ordinal(mine.getPlace()) + ", " + amount(mine.getGained(), competition.getType());
-		return mine.getPlace() == 1 ? you : you + " · " + leader;
+		if (mine.getPlace() == 1)
+		{
+			Placing second = board.stream().filter(p -> p.getPlace() > 1).findFirst().orElse(null);
+			return second == null ? "Leading" : "Leading by " + amount(mine.getGained() - second.getGained(), type);
+		}
+		return amount(mine.getGained(), type) + " · 1st " + first.getName() + " " + LabelUtil.brief(first.getGained(), type);
 	}
 
 	static String amount(double value, String type)

@@ -1,13 +1,15 @@
 package com.kermaperseet.widgets;
 
-import com.kermaperseet.components.EmptyState;
-import com.kermaperseet.components.IconShapes;
+import com.kermaperseet.components.Card;
+import com.kermaperseet.components.Gaps;
+import com.kermaperseet.components.LabelUtil;
 import com.kermaperseet.components.ListCard;
 import com.kermaperseet.components.Palette;
 import com.kermaperseet.components.Section;
 import com.kermaperseet.components.SectionHeader;
 import com.kermaperseet.model.ClanEvent;
 import com.kermaperseet.model.WidgetSpec;
+import java.awt.BorderLayout;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import javax.swing.JComponent;
+import net.runelite.client.ui.FontManager;
 
 /**
  * Events and competitions for one week: "This week" lists what is running
@@ -28,6 +31,7 @@ import javax.swing.JComponent;
 class WeekWidget implements WidgetRenderer
 {
 	private static final int DEFAULT_LIMIT = 8;
+	private static final int ROW_WIDTH = LabelUtil.CONTENT_WIDTH - 2 * Gaps.PADDING;
 
 	@Override
 	public JComponent render(WidgetSpec block, WidgetContext context)
@@ -47,11 +51,13 @@ class WeekWidget implements WidgetRenderer
 		Palette colours = context.getColours();
 		String title = block.setting("title", next ? "Next week" : "This week");
 		Instant lastDay = to.minusSeconds(1);
-		SectionHeader header = new SectionHeader(title, colours).withAside(() -> TimeFormat.range(from, lastDay), colours);
+		SectionHeader header = new SectionHeader(title, colours).withAside(() -> TimeFormat.shortRange(from, lastDay), colours);
 		if (shown.isEmpty())
 		{
-			String empty = next ? "Nothing planned for next week yet" : "Nothing else on this week";
-			return new Section(header, EmptyState.quiet(IconShapes.CALENDAR, empty, colours));
+			String empty = next ? "Nothing planned yet" : "Nothing else this week";
+			Card card = new Card(new BorderLayout());
+			card.add(LabelUtil.label(empty, colours.getMuted(), FontManager.getRunescapeSmallFont(), ROW_WIDTH, true));
+			return new Section(header, card);
 		}
 
 		ListCard card = new ListCard(colours);

@@ -65,6 +65,13 @@ public class WeekTest
 	}
 
 	@Test
+	public void shortRanges()
+	{
+		assertEquals("8–14 Dec", TimeFormat.shortRange(Instant.parse("2025-12-08T00:00:00Z"), Instant.parse("2025-12-14T23:59:59Z")));
+		assertEquals("29 Dec – 4 Jan", TimeFormat.shortRange(Instant.parse("2025-12-29T00:00:00Z"), Instant.parse("2026-01-04T23:59:59Z")));
+	}
+
+	@Test
 	public void thisWeekShowsRunningThenComing()
 	{
 		assertEquals(List.of("SOTW", "Zalcano", "Sunday raid"), names(false, "all"));
