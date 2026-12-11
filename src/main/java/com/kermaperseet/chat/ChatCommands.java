@@ -214,7 +214,8 @@ public class ChatCommands
 	static TimedEvent nextEvent(List<ClanEvent> events, Instant now)
 	{
 		return (events == null ? List.<ClanEvent>of() : events).stream()
-			.filter(e -> e != null && e.getName() != null)
+			// competitions and bingo have their own commands
+			.filter(e -> e != null && e.getName() != null && "event".equals(TimedEvent.kind(e)))
 			.map(e -> new TimedEvent(e, now))
 			.filter(t -> t.start != null && (t.running || now.isBefore(t.start)))
 			.min(Comparator.comparing((TimedEvent t) -> !t.running).thenComparing(t -> t.start))
