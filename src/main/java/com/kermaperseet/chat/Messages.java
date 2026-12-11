@@ -94,6 +94,26 @@ final class Messages
 	{
 		// game messages treat text before the first | as a prefix
 		ChatMessageBuilder builder = new ChatMessageBuilder().append("|").append(ChatColorType.NORMAL);
+		appendFilled(builder, template, values, highlight);
+		return QueuedMessage.builder()
+			.type(ChatMessageType.GAMEMESSAGE)
+			.runeLiteFormattedMessage(builder.build())
+			.build();
+	}
+
+	/**
+	 * Text for replacing a player's chat line, like RuneLite's own !kc
+	 * answers. Values use the chat's highlight colour for that line's type.
+	 */
+	static String chatLine(String template, Map<String, List<String>> values)
+	{
+		ChatMessageBuilder builder = new ChatMessageBuilder().append(ChatColorType.NORMAL);
+		appendFilled(builder, template, values, null);
+		return builder.build();
+	}
+
+	private static void appendFilled(ChatMessageBuilder builder, String template, Map<String, List<String>> values, Color highlight)
+	{
 		Matcher matcher = PLACEHOLDER.matcher(template);
 		int at = 0;
 		while (matcher.find())
@@ -109,17 +129,20 @@ final class Messages
 				for (int i = 0; i < value.size(); i++)
 				{
 					builder.append(i == 0 ? "" : SEPARATOR)
-						.append(highlight, Text.escapeJagex(value.get(i)))
 						.append(ChatColorType.NORMAL);
+					if (highlight == null)
+					{
+						builder.append(ChatColorType.HIGHLIGHT).append(value.get(i));
+					}
+					else
+					{
+						builder.append(highlight, Text.escapeJagex(value.get(i)));
+					}
+					builder.append(ChatColorType.NORMAL);
 				}
 			}
 			at = matcher.end();
 		}
 		builder.append(template.substring(at));
-
-		return QueuedMessage.builder()
-			.type(ChatMessageType.GAMEMESSAGE)
-			.runeLiteFormattedMessage(builder.build())
-			.build();
 	}
 }

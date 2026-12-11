@@ -90,4 +90,18 @@ public class ChatCommandsTest
 		competition.setEndsAt("2025-12-01T00:00:00Z");
 		assertTrue(!WeekEndSummary.isRecent(competition, NOW));
 	}
+
+	@Test
+	public void chatLineHighlightsAndEscapesValues()
+	{
+		String line = Messages.chatLine("Next: {event} | {when}",
+			Map.of("event", List.of("Zalcano <3"), "when", List.of("starts in 2h")));
+		assertTrue(line, !line.startsWith("|"));
+		assertTrue(line, line.contains("<colHIGHLIGHT>Zalcano <lt>3"));
+		assertTrue(line, line.contains("<colHIGHLIGHT>starts in 2h"));
+		assertTrue(line, !line.contains("<lt>lt"));
+
+		String game = Messages.message("Next: {event}", Map.of("event", List.of("Zalcano <3")), java.awt.Color.RED).getRuneLiteFormattedMessage();
+		assertTrue(game, game.contains("Zalcano <lt>3") && !game.contains("<lt>lt"));
+	}
 }
