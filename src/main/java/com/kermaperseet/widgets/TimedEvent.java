@@ -1,6 +1,8 @@
 package com.kermaperseet.widgets;
 
+import com.kermaperseet.components.Palette;
 import com.kermaperseet.model.ClanEvent;
+import java.awt.Color;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Locale;
@@ -86,6 +88,22 @@ public class TimedEvent
 				return "Bingo";
 			default:
 				return "Event";
+		}
+	}
+
+	/** Colour that marks the kind of event in tags. */
+	public static Color kindColour(ClanEvent event)
+	{
+		switch (kind(event))
+		{
+			case "skill":
+				return Palette.KIND_SKILL;
+			case "boss":
+				return Palette.KIND_BOSS;
+			case "bingo":
+				return Palette.KIND_BINGO;
+			default:
+				return Palette.KIND_EVENT;
 		}
 	}
 

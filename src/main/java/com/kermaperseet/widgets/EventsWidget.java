@@ -6,6 +6,7 @@ import com.kermaperseet.model.Competition;
 import com.kermaperseet.model.Placing;
 import com.kermaperseet.model.Ranks;
 import com.kermaperseet.components.EntryRow;
+import com.kermaperseet.components.KindTag;
 import com.kermaperseet.components.ShapeIcon;
 import com.kermaperseet.components.IconShapes;
 import com.kermaperseet.components.LabelUtil;
@@ -122,12 +123,25 @@ class EventsWidget implements WidgetRenderer
 		// the week view knows the week, so the day name is enough and fits on the caption line
 		boolean compact = "week".equals(block.getType());
 		String caption = compact ? TimedEvent.shortCaption(event) : TimedEvent.caption(event);
-		if (compact && showTime && !timed.running && timed.start != null)
+		if (compact)
 		{
-			Instant start = timed.start;
-			boolean withTime = !timed.isAllDay();
-			row.addLine(context.liveLabel(() -> caption + " · " + TimeFormat.weekdayTime(start, withTime),
-				colours.getMuted(), FontManager.getRunescapeSmallFont(), row.getTextWidth(), false));
+			// a coloured tag makes SOTW, BOTW and events easy to tell apart at a glance
+			KindTag tag = new KindTag(caption, TimedEvent.kindColour(event));
+			JPanel line = new JPanel(new BorderLayout(Gaps.ITEM_GAP, 0));
+			line.setOpaque(false);
+			JPanel tagSlot = new JPanel(new BorderLayout());
+			tagSlot.setOpaque(false);
+			tagSlot.add(tag, BorderLayout.CENTER);
+			line.add(tagSlot, BorderLayout.WEST);
+			if (showTime && !timed.running && timed.start != null)
+			{
+				Instant start = timed.start;
+				boolean withTime = !timed.isAllDay();
+				int width = row.getTextWidth() - tag.getPreferredSize().width - Gaps.ITEM_GAP;
+				line.add(context.liveLabel(() -> TimeFormat.weekdayTime(start, withTime),
+					colours.getMuted(), FontManager.getRunescapeSmallFont(), width, false), BorderLayout.CENTER);
+			}
+			row.addLine(line);
 		}
 		else
 		{
