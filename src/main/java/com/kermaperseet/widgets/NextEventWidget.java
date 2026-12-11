@@ -50,9 +50,10 @@ class NextEventWidget implements WidgetRenderer
 
 		Palette colours = context.getColours();
 		ClanEvent event = next.event;
+		ShapeIcon glyph = new ShapeIcon(IconShapes.CALENDAR, colours.getAccent(), ICON_SIZE);
 		JComponent icon = event.getMetric() == null || event.getMetric().isEmpty()
-			? new JLabel(new ShapeIcon(IconShapes.CALENDAR, colours.getAccent(), ICON_SIZE))
-			: context.metricIcon(event.getMetric(), ICON_SIZE);
+			? new JLabel(glyph)
+			: context.metricIcon(event.getMetric(), ICON_SIZE, glyph);
 
 		Card card = new Card(new BorderLayout(0, Gaps.TITLE_GAP));
 		card.setOutline(colours.getAccent());

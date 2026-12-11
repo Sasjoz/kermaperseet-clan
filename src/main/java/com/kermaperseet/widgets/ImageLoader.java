@@ -19,6 +19,7 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
@@ -46,7 +47,7 @@ public class ImageLoader
 	private final Set<String> failed = new HashSet<>();
 	private final Map<String, BufferedImage> images = bounded();
 	private final Map<String, ImageIcon> icons = bounded();
-	private final Map<String, List<Consumer<BufferedImage>>> pending = new HashMap<>();
+	private final Map<String, List<Waiter>> pending = new HashMap<>();
 
 	@Inject
 	ImageLoader(OkHttpClient okHttpClient)
@@ -56,8 +57,23 @@ public class ImageLoader
 
 	public JLabel icon(String url, int size)
 	{
+		return icon(url, size, null);
+	}
+
+	/**
+	 * Loads the image at url into a label. If it can't be loaded, the label
+	 * shows fallback instead, or stays empty when fallback is null.
+	 */
+	public JLabel icon(String url, int size, Icon fallback)
+	{
 		JLabel label = emptyLabel(size);
-		load(url, image -> label.setIcon(icon(url, image, size)));
+		load(url, image -> label.setIcon(icon(url, image, size)), () ->
+		{
+			if (fallback != null)
+			{
+				label.setIcon(fallback);
+			}
+		});
 		return label;
 	}
 
@@ -129,36 +145,38 @@ public class ImageLoader
 		return new ImageIcon(ImageUtil.resizeCanvas(ImageUtil.resizeImage(image, size, size, true), size, size));
 	}
 
-	private void load(String url, Consumer<BufferedImage> onLoad)
+	private void load(String url, Consumer<BufferedImage> onLoad, Runnable onFail)
 	{
-		BufferedImage cached = images.get(url);
+		BufferedImage cached = url == null ? null : images.get(url);
 		if (cached != null)
 		{
 			onLoad.accept(cached);
 			return;
 		}
 
-		List<Consumer<BufferedImage>> waiting = pending.get(url);
+		List<Waiter> waiting = url == null ? null : pending.get(url);
 		if (waiting != null)
 		{
-			waiting.add(onLoad);
+			waiting.add(new Waiter(onLoad, onFail));
 			return;
 		}
 
 		if (url == null || failed.contains(url))
 		{
+			onFail.run();
 			return;
 		}
 		if (!isAllowed(url))
 		{
 			log.debug("Image skipped, not an allowed address: {}", url);
 			failed.add(url);
+			onFail.run();
 			return;
 		}
 		HttpUrl httpUrl = HttpUrl.get(url);
 
 		waiting = new ArrayList<>();
-		waiting.add(onLoad);
+		waiting.add(new Waiter(onLoad, onFail));
 		pending.put(url, waiting);
 
 		okHttpClient.newCall(new Request.Builder().url(httpUrl).build()).enqueue(new Callback()
@@ -169,8 +187,12 @@ public class ImageLoader
 				log.debug("Failed to load image {}", url, e);
 				SwingUtilities.invokeLater(() ->
 				{
-					pending.remove(url);
+					List<Waiter> callbacks = pending.remove(url);
 					failed.add(url);
+					if (callbacks != null)
+					{
+						callbacks.forEach(waiter -> waiter.onFail.run());
+					}
 				});
 			}
 
@@ -198,7 +220,7 @@ public class ImageLoader
 				BufferedImage loaded = image;
 				SwingUtilities.invokeLater(() ->
 				{
-					List<Consumer<BufferedImage>> callbacks = pending.remove(url);
+					List<Waiter> callbacks = pending.remove(url);
 					if (callbacks == null)
 					{
 						return;
@@ -206,11 +228,12 @@ public class ImageLoader
 					if (loaded != null)
 					{
 						images.put(url, loaded);
-						callbacks.forEach(callback -> callback.accept(loaded));
+						callbacks.forEach(waiter -> waiter.onLoad.accept(loaded));
 					}
 					else
 					{
 						failed.add(url);
+						callbacks.forEach(waiter -> waiter.onFail.run());
 					}
 				});
 			}
@@ -256,6 +279,18 @@ public class ImageLoader
 					reader.dispose();
 				}
 			}
+		}
+	}
+
+	private static class Waiter
+	{
+		final Consumer<BufferedImage> onLoad;
+		final Runnable onFail;
+
+		Waiter(Consumer<BufferedImage> onLoad, Runnable onFail)
+		{
+			this.onLoad = onLoad;
+			this.onFail = onFail;
 		}
 	}
 }

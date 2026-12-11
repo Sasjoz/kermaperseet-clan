@@ -20,6 +20,7 @@ import java.awt.Shape;
 import java.time.Instant;
 import java.util.List;
 import java.util.function.Supplier;
+import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -42,6 +43,11 @@ public class WidgetContext
 	public JLabel metricIcon(String metric, int size)
 	{
 		return icons.metric(metric, size);
+	}
+
+	public JLabel metricIcon(String metric, int size, Icon fallback)
+	{
+		return icons.metric(metric, size, fallback);
 	}
 
 	public Competition currentCompetition(String setting)
