@@ -198,6 +198,10 @@ class ClanPanel extends PluginPanel implements PageOpener
 		}
 
 		devLog.log("refresh: {}{}", reason, quiet ? " (quiet)" : "");
+		if (manual)
+		{
+			icons.retryFailed();
+		}
 		loading = true;
 		if (!quiet)
 		{

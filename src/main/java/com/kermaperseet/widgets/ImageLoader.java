@@ -77,6 +77,17 @@ public class ImageLoader
 		return label;
 	}
 
+	boolean hasFailed(String url)
+	{
+		return failed.contains(url);
+	}
+
+	/** Lets images that failed to load be tried again. */
+	public void retryFailed()
+	{
+		failed.clear();
+	}
+
 	public void clear()
 	{
 		images.clear();

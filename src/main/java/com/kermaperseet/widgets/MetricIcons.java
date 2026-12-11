@@ -36,6 +36,12 @@ public class MetricIcons
 		this.images = images;
 	}
 
+	/** Lets icons that failed to download be tried again on the next render. */
+	public void retryFailed()
+	{
+		images.retryFailed();
+	}
+
 	public void clear()
 	{
 		scaledSkills.clear();
