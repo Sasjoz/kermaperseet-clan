@@ -85,7 +85,7 @@ function loadEvents(ss, competitions) {
     return {
       name: e.name,
       kind: e.kind || 'event',
-      metric: e.metric || '',
+      metric: e.metric || metricFromTitle(e.name),
       colour: e.colour || '',
       startsAt: timed ? iso(e.start) : day(e.start, tz, 0),
       endsAt: e.end ? (timed ? iso(e.end) : day(e.end, tz, 1)) : null,

@@ -1,8 +1,10 @@
 package com.kermaperseet.widgets;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 import java.awt.image.BufferedImage;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
@@ -45,6 +47,18 @@ public class MetricIconsTest
 		assertSame(fallback, loader.icon("http://example.com/a.png", 20, fallback).getIcon());
 		// a second request for a known-bad address falls back too
 		assertSame(fallback, loader.icon("http://example.com/a.png", 20, fallback).getIcon());
+	}
+
+	@Test
+	public void retryFailedForgetsFailures()
+	{
+		ImageLoader loader = new ImageLoader(new OkHttpClient());
+		Icon fallback = new ImageIcon(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB));
+		loader.icon("http://example.com/a.png", 20, fallback);
+		assertTrue(loader.hasFailed("http://example.com/a.png"));
+
+		loader.retryFailed();
+		assertFalse(loader.hasFailed("http://example.com/a.png"));
 	}
 
 	@Test
