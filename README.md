@@ -2,7 +2,7 @@
 
 RuneLite sidebar panel for the Kermaperseet clan.
 
-The plugin only works for members of the Kermaperseet clan. Until you log in on an account in the clan, the panel shows a short message, no clan data is loaded, and nothing is synced.
+The plugin only works for members of the Kermaperseet clan. Until you log in on an account in the clan (with **Load clan data** on), the panel shows a short message, no clan data is loaded, and nothing is synced.
 
 ## Features
 
@@ -39,6 +39,7 @@ Each player's plugin works the answer out from its own copy of the clan data. No
 
 | Setting | Default |
 | --- | --- |
+| Load clan data | On |
 | Show times in UTC | Off |
 | Login message | Off |
 | Answer clanmates' commands | On |
@@ -54,7 +55,7 @@ Each player's plugin works the answer out from its own copy of the clan data. No
 
 ## Network
 
-- Clan data is loaded from the clan's Google Apps Script (`script.google.com`). No player data is sent.
+- With **Load clan data** enabled, clan data is loaded from the clan's Google Apps Script (`script.google.com`), clan members only. This sends your IP address to Google. No player data is sent. The panel, chat commands, bingo features and notifications need it, so it is on by default and the Plugin Hub shows a warning when installing.
 - Boss icons are loaded from `raw.githubusercontent.com`.
 - With **Update Wise Old Man on logout** enabled, your username is sent to `api.wiseoldman.net` (clan members only).
 

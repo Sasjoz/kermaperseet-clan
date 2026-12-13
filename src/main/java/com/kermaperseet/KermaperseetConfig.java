@@ -11,6 +11,20 @@ import net.runelite.client.config.Units;
 public interface KermaperseetConfig extends Config
 {
 	String GROUP = "kermaperseet";
+	String LOAD_CLAN_DATA = "loadClanData";
+
+	@ConfigItem(
+		keyName = LOAD_CLAN_DATA,
+		name = "Load clan data",
+		description = "Load the clan's events, competitions and bingo from the clan's Google Apps Script. The panel, chat commands and notifications need this",
+		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
+		position = -1
+	)
+	default boolean loadClanData()
+	{
+		// on by default: the Plugin Hub shows the same warning when installing
+		return true;
+	}
 
 	@ConfigItem(
 		keyName = "showTimesInUtc",

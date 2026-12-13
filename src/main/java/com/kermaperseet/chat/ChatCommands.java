@@ -151,7 +151,9 @@ public class ChatCommands
 				devLog.log("command: no clan data");
 				if (asker.self)
 				{
-					chatSender.send("The clan data couldn't be loaded. Try again in a few minutes.", Map.of());
+					chatSender.send(clanData.isAllowed()
+						? "The clan data couldn't be loaded. Try again in a few minutes."
+						: "Turn on \"Load clan data\" in the Kermaperseet Clan settings to use clan commands.", Map.of());
 				}
 				return;
 			}

@@ -49,6 +49,8 @@ class ClanPanel extends PluginPanel implements PageOpener
 	private static final Duration REFRESH_INTERVAL = Duration.ofMinutes(10);
 	private static final String NOT_MEMBER = "Log in on an account in the " + PlayerTracker.CLAN_NAME
 		+ " clan to see the clan panel.";
+	private static final String NOT_ENABLED = "Turn on \"Load clan data\" in the plugin settings to see the clan panel."
+		+ " It loads the clan's events and competitions from the clan's Google Apps Script.";
 
 	private final ClanFeed client;
 	private final WidgetFactory blocks;
@@ -57,6 +59,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 	private final BingoView bingoView;
 	private final PlayerTracker playerInfo;
 	private final SavedState saved;
+	private String lockedMessage = NOT_MEMBER;
 	private final NavBar topBar = new NavBar(this::showPage, () -> refresh(false, true, "button"));
 	private final Notice notice = new Notice();
 	private final Notice.Line errorLine = notice.addLine();
@@ -118,7 +121,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 		active = true;
 		if (!client.isAllowed())
 		{
-			showMessage(NOT_MEMBER);
+			showMessage(lockedMessage);
 		}
 		else if (data == null)
 		{
@@ -145,9 +148,10 @@ class ClanPanel extends PluginPanel implements PageOpener
 		stopUpdates();
 	}
 
-	void membershipChanged(boolean member)
+	void accessChanged(boolean member, boolean allowed)
 	{
-		if (member)
+		lockedMessage = member ? NOT_ENABLED : NOT_MEMBER;
+		if (allowed)
 		{
 			devLog.log("panel: clan member, showing the panel");
 			if (active)
@@ -157,7 +161,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 			return;
 		}
 
-		devLog.log("panel: not a clan member, hiding the panel");
+		devLog.log("panel: {}, hiding the panel", member ? "clan data turned off" : "not a clan member");
 		data = null;
 		loadedAt = null;
 		updatedAt = null;
@@ -168,7 +172,7 @@ class ClanPanel extends PluginPanel implements PageOpener
 		errorLine.clear();
 		lastUpdatedLine.clear();
 		versionLine.clear();
-		showMessage(NOT_MEMBER);
+		showMessage(lockedMessage);
 	}
 
 	void stopUpdates()

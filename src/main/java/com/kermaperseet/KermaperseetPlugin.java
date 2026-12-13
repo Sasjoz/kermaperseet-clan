@@ -170,10 +170,21 @@ public class KermaperseetPlugin extends Plugin
 		log.debug("Kermaperseet stopped");
 	}
 
+	private volatile boolean member;
+
 	private void membershipChanged(boolean member)
 	{
-		clanData.setAllowed(member);
-		if (member && clanData.latest() == null)
+		this.member = member;
+		accessChanged();
+	}
+
+	/** Clan data is only loaded for clan members who turned on "Load clan data". */
+	private void accessChanged()
+	{
+		boolean member = this.member;
+		boolean allowed = member && config.loadClanData();
+		clanData.setAllowed(allowed);
+		if (allowed && clanData.latest() == null)
 		{
 			// Lets the bingo icons work from the saved copy before the first load.
 			clanData.loadSaved((data, savedAt) -> {});
@@ -182,7 +193,7 @@ public class KermaperseetPlugin extends Plugin
 		{
 			if (panel != null)
 			{
-				panel.membershipChanged(member);
+				panel.accessChanged(member, allowed);
 			}
 		});
 	}
@@ -190,6 +201,10 @@ public class KermaperseetPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
+		if (KermaperseetConfig.GROUP.equals(event.getGroup()) && KermaperseetConfig.LOAD_CLAN_DATA.equals(event.getKey()))
+		{
+			accessChanged();
+		}
 		if (KermaperseetConfig.GROUP.equals(event.getGroup()) && "showTimesInUtc".equals(event.getKey()))
 		{
 			TimeFormat.setUtc(config.showTimesInUtc());
