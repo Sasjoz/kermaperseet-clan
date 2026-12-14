@@ -73,14 +73,13 @@ public interface KermaperseetConfig extends Config
 	@ConfigItem(
 		keyName = "updateWomOnLogout",
 		name = "Update Wise Old Man on logout",
-		description = "Update your Wise Old Man profile when you log out after making progress",
+		description = "The clan's Skill of the Week, Boss of the Week and rankings use Wise Old Man. Turning this on keeps your Wise Old Man xp tracker up to date whenever you log out",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
 		position = 4
 	)
 	default boolean updateWomOnLogout()
 	{
-		// on by default: the Plugin Hub shows the same warning when installing
-		return true;
+		return false;
 	}
 
 	@ConfigSection(
