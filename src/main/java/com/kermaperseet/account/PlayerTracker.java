@@ -100,6 +100,25 @@ public class PlayerTracker
 		return member;
 	}
 
+	/** Whether this name is on the clan's member list. Call on the client thread. */
+	public boolean isClanmate(String name)
+	{
+		ClanSettings settings = member ? client.getClanSettings(ClanID.CLAN) : null;
+		if (settings == null || name == null || name.isEmpty())
+		{
+			return false;
+		}
+		String key = PlayerSnapshot.nameKey(name);
+		for (ClanMember clanmate : settings.getMembers())
+		{
+			if (clanmate != null && clanmate.getName() != null && key.equals(PlayerSnapshot.nameKey(clanmate.getName())))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public PlayerSnapshot get()
 	{
 		return state;

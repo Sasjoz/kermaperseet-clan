@@ -35,8 +35,8 @@ import net.runelite.client.util.Text;
  * chat line with the command is replaced, on this client only, by the answer.
  * Every clanmate with the plugin sees the answer in place of the command,
  * worked out from their own copy of the clan data. Nothing is typed or sent
- * to the game or any server. Clanmates' commands in clan chat are answered
- * too, if turned on.
+ * to the game or any server. Clanmates' commands in clan, public, friends
+ * and private chat are answered too, if turned on.
  */
 @Singleton
 public class ChatCommands
@@ -133,7 +133,7 @@ public class ChatCommands
 		{
 			asker = new Asker(player.getName(), true);
 		}
-		else if (chat.getType() == ChatMessageType.CLAN_CHAT && config.answerClanCommands() && !sender.isEmpty())
+		else if (config.answerClanCommands() && !sender.isEmpty() && fromClanmate(chat.getType(), sender))
 		{
 			asker = new Asker(sender, false);
 		}
@@ -159,6 +159,28 @@ public class ChatCommands
 			}
 			answer.give(data, asker, (template, values) -> replace(line, template, values));
 		});
+	}
+
+	/**
+	 * Clanmates' commands are answered in clan, public, friends and private
+	 * chat. Outside clan chat the sender must be on the clan's member list,
+	 * so random players in public chat get no answer.
+	 */
+	private boolean fromClanmate(ChatMessageType type, String sender)
+	{
+		switch (type)
+		{
+			case CLAN_CHAT:
+				return true;
+			case PUBLICCHAT:
+			case MODCHAT:
+			case FRIENDSCHAT:
+			case PRIVATECHAT:
+			case MODPRIVATECHAT:
+				return playerInfo.isClanmate(sender);
+			default:
+				return false;
+		}
 	}
 
 	/** Shows the answer in place of the command, like RuneLite's !kc. */

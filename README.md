@@ -22,7 +22,7 @@ The plugin only works for members of the Kermaperseet clan. Until you log in on 
 
 ## Chat commands
 
-Like `!kc`, the plugin replaces the command's chat line with the answer, so everyone with the plugin sees it. Players without the plugin just see the command. Your own commands work in any chat. Clanmates' commands are answered in clan chat (setting **Answer clanmates' commands**).
+Like `!kc`, the plugin replaces the command's chat line with the answer, so everyone with the plugin sees it. Players without the plugin just see the command. Your own commands work in any chat. Clanmates' commands are answered in clan, public, friends and private chat (setting **Answer clanmates' commands**). Outside clan chat, only players on the clan's member list get an answer.
 
 | Command | Shows |
 | --- | --- |
