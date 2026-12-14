@@ -79,7 +79,8 @@ public interface KermaperseetConfig extends Config
 	)
 	default boolean updateWomOnLogout()
 	{
-		return false;
+		// on by default: the Plugin Hub shows the same warning when installing
+		return true;
 	}
 
 	@ConfigSection(
