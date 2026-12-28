@@ -1,6 +1,7 @@
 const WOM_API = 'https://api.wiseoldman.net/v2';
 const CACHE_SECONDS = 60;
-const WOM_CACHE_SECONDS = 600;
+const WOM_CACHE_SECONDS = 120;
+const EVENTS_CACHE_SECONDS = 600;
 
 const SKILLS = [
   'overall', 'attack', 'defence', 'strength', 'hitpoints', 'ranged', 'prayer', 'magic', 'cooking',
@@ -194,7 +195,7 @@ function loadApiEvents() {
     }
     text = response.getContentText();
     if (text.length < 100000) {
-      cache.put('apiEvents', text, WOM_CACHE_SECONDS);
+      cache.put('apiEvents', text, EVENTS_CACHE_SECONDS);
     }
   }
 
