@@ -44,7 +44,7 @@ Each player's plugin works the answer out from its own copy of the clan data. No
 | Login message | Off |
 | Answer clanmates' commands | On |
 | Week-end summary | On |
-| Update Wise Old Man on logout | Off |
+| Update Wise Old Man on logout | On |
 | Team icons in chat | On |
 | Team icons above heads | On |
 | Bingo team overlay | On |
@@ -57,7 +57,7 @@ Each player's plugin works the answer out from its own copy of the clan data. No
 
 - With **Load clan data** enabled, clan data is loaded from the clan's Google Apps Script (`script.google.com`), clan members only. This sends your IP address to Google. No player data is sent. The panel, chat commands, bingo features and notifications need it, so it is on by default and the Plugin Hub shows a warning when installing.
 - Boss icons are loaded from `raw.githubusercontent.com`.
-- With **Update Wise Old Man on logout** enabled, your username is sent to `api.wiseoldman.net` (clan members only).
+- With **Update Wise Old Man on logout** enabled (on by default), your username is sent to `api.wiseoldman.net` (clan members only).
 
 The last loaded clan data is cached in RuneLite's plugin data folder so the panel works when the endpoint is down.
 

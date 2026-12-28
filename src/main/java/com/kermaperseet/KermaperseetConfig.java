@@ -17,12 +17,11 @@ public interface KermaperseetConfig extends Config
 		keyName = LOAD_CLAN_DATA,
 		name = "Load clan data",
 		description = "Load the clan's events, competitions and bingo from the clan's Google Apps Script. The panel, chat commands and notifications need this",
-		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
 		position = -1
 	)
 	default boolean loadClanData()
 	{
-		// on by default: the Plugin Hub shows the same warning when installing
+		// on by default: the Plugin Hub shows the warning when installing
 		return true;
 	}
 
@@ -74,12 +73,12 @@ public interface KermaperseetConfig extends Config
 		keyName = "updateWomOnLogout",
 		name = "Update Wise Old Man on logout",
 		description = "The clan's Skill of the Week, Boss of the Week and rankings use Wise Old Man. Turning this on keeps your Wise Old Man xp tracker up to date whenever you log out",
-		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
 		position = 4
 	)
 	default boolean updateWomOnLogout()
 	{
-		return false;
+		// on by default: the Plugin Hub shows the warning when installing
+		return true;
 	}
 
 	@ConfigSection(
